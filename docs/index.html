@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FrankenParam Dataset</title>
+<meta name="description" content="Force-field parameters for non-standard amino acids, generated automatically with drFrankenstein.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>FrankenParam Dataset</h1>
+    <p class="lead">Force-field parameters for non-standard amino acids and related residues, generated automatically with <strong>drFrankenstein</strong>. Each entry holds fitted parameters and a parameterisation report.</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="Filters">
+    <label>Search<input id="q" type="search" placeholder="Residue ID, e.g. 02A" autocomplete="off"></label>
+    <label>Origin<select id="origin"><option value="">All</option></select></label>
+    <label>Family<select id="family"><option value="">All</option></select></label>
+    <label>Size<select id="size"><option value="">All</option></select></label>
+    <label>Status<select id="status"><option value="">All</option><option value="complete">Complete</option><option value="in_progress">In progress</option></select></label>
+  </section>
+
+  <p id="count" class="count"></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th data-k="id">ID</th><th data-k="origin">Origin</th><th data-k="family">Family</th>
+        <th data-k="size">Size</th><th data-k="batch">Batch</th><th data-k="status">Status</th>
+        <th data-k="archive_mb" class="num">Archive (MB)</th><th data-k="completed">Completed</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <nav class="pager" id="pager"></nav>
+
+  <section class="about">
+    <h2>Downloads</h2>
+    <p>Download hosting is not set up yet. Archives total over a terabyte, so they will be served from a separate data host. This page will link to it once it is ready.</p>
+    <h2>Citing and licence</h2>
+    <p>See the repository <a href="https://github.com/wells-wood-research/The_FrankenParam_Dataset">README and LICENSE</a>.</p>
+  </section>
+</main>
+<footer class="wrap"><small id="gen"></small></footer>
+<script src="app.js"></script>
+</body>
+</html>
