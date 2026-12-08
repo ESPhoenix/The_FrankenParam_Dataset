@@ -1,0 +1,20 @@
+source leaprc.gaff2 
+2AS  = loadmol2  /exports/csce/eddie/biology/groups/wood/FrankenParam_Dataset/FrankenParam_Dataset_Outputs/organic/alpha_amino_acids/medium/batch_1/2AS_FrankenParams/06_parameter_fitting/molecule_parameters/2AS_capped.mol2
+set 2AS head 2AS.1.N 
+set 2AS tail 2AS.1.C 
+remove 2AS 2AS.1.16
+remove 2AS 2AS.1.17
+remove 2AS 2AS.1.18
+remove 2AS 2AS.1.19
+remove 2AS 2AS.1.20
+remove 2AS 2AS.1.21
+remove 2AS 2AS.1.22
+remove 2AS 2AS.1.23
+remove 2AS 2AS.1.24
+remove 2AS 2AS.1.25
+remove 2AS 2AS.1.26
+remove 2AS 2AS.1.27
+check 2AS 
+saveoff  2AS /exports/csce/eddie/biology/groups/wood/FrankenParam_Dataset/FrankenParam_Dataset_Outputs/organic/alpha_amino_acids/medium/batch_1/2AS_FrankenParams/07_final_creation/2AS.lib 
+saveMol2 2AS /exports/csce/eddie/biology/groups/wood/FrankenParam_Dataset/FrankenParam_Dataset_Outputs/organic/alpha_amino_acids/medium/batch_1/2AS_FrankenParams/07_final_creation/2AS.mol2 1
+quit

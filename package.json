@@ -1,0 +1,16 @@
+{
+  "name": "the-frankenparam-dataset",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browse drFrankenstein parameterisation reports and download AMBER parameters",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "stage": "python scripts/stage_compounds.py"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

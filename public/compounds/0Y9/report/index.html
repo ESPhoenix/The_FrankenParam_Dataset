@@ -1,0 +1,3303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculation Summary</title>
+    <style>
+        /* Updated and New Styles */
+        body {
+            font-family: Consolas, "Courier New", Monaco, Menlo, monospace;
+            margin: 0; /* Changed: Let parallax container handle full viewport */
+            background-color: #1a1a1a; /* Fallback for area outside parallax, if any */
+            color: #f0f0f0; /* A general text color for elements outside tab-container */
+        }
+        .parallax-viewport {
+            width: 100vw;
+            overflow-x: hidden;
+            overflow-y: auto;
+            perspective: 300px; /* Keep the perspective for parallax effect */
+            position: relative;
+            min-height: 100vh; /* Ensure at least full viewport height, but allow expansion */
+        }
+
+        .parallax-background-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            min-height: 100%; /* Ensure background covers at least the viewport height */
+            z-index: -1;
+            background-image: url('Images/Lightning.jpg');
+            background-repeat: no-repeat;
+            background-position: center top; /* Center the background image */
+            background-size: cover; /* Cover the entire area */
+            background-attachment: fixed; /* Overridden by transform, kept for compatibility */
+            transform: translateZ(-600px) scale(4); /* Maintain parallax effect */
+        }
+
+        .page-content-wrapper {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            min-height: 110vh; /* For testing parallax */
+        }
+        .tab-container {
+            width: 80%;
+            margin: 0 auto;
+            background-image: url('Images/Gothic_Cobble.jpg');
+            background-repeat: repeat;
+            background-color: #333; /* Fallback for the image itself */
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative; /* Crucial for positioning the pseudo-element */
+            z-index: 0; /* Establishes a stacking context */
+        }
+
+        .tab-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.8); /* Adjust 0.5 for darkness */
+            border-radius: inherit; /* Inherit border-radius from parent */
+            z-index: -1; /* Place it behind the container's content but on top of its actual background */
+                        /* OR z-index: 1; and content inside .tab-container z-index: 2; */
+                        /* A simpler approach might be to remove z-index here and ensure content
+                            within .tab-container has position:relative and z-index:1 if needed */
+        }
+        .tab-nav {
+            display: flex;
+            background-color: #00FF00;
+        }
+        .tab-nav button {
+            background-color: #333;
+            color: #ffffff;
+            border: none;
+            padding: 15px 25px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            flex-grow: 1;
+            font-family: Consolas, "Courier New", Monaco, Menlo, monospace;
+            border-right: 1px solid #444;
+        }
+        .tab-nav button:last-child {
+            border-right: none;
+        }
+        .tab-nav button:hover {
+            background-color: #555;
+        }
+        .tab-nav button.active {
+            background-color: #00FF00;
+            color: rgb(0, 0, 0);
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            color: white;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        h1 {
+            text-align: center;
+            color: yellow;
+            margin-bottom: 20px; /* This will now be margin from top of page-content-wrapper or previous element */
+            text-shadow: 6px 6px 12px #000;
+        }
+        h2 {
+            color: white;
+            border-bottom: 2px solid #000000;
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+        h3 {
+            color: #e0e0e0;
+            margin-top: 0;
+            font-size: 1.2em;
+            font-weight: 400;
+        }
+        h3 strong {
+            font-weight: 700;
+            color: #00FF00;
+        }
+        h4 {
+            color: yellow;
+        }
+        h5 {
+            color: white;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            color: #ccc;
+        }
+        th, td {
+            border: 1px solid #555;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #444;
+            color: #00FF00;
+        }
+        td {
+            background-color: #383838;
+        }
+        .info {
+            background-color: #2c2c2c;
+            border-left: 6px solid #00FF00;
+            padding: 10px;
+            margin-bottom: 15px;
+            color: #e0e0e0;
+        }
+        .protocol-content-text {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #888;
+            font-style: italic;
+        }
+        img.report-clickable-png {
+            cursor: zoom-in;
+        }
+        .png-popout-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.92);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+        .png-popout-modal.open {
+            display: flex;
+        }
+        .png-popout-modal .png-popout-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            border: 1px solid #ffff00;
+            background: #111;
+            color: #ffff00;
+            padding: 8px 12px;
+            font-family: Consolas, "Courier New", Monaco, Menlo, monospace;
+            cursor: pointer;
+        }
+        .png-popout-modal img {
+            max-width: min(96vw, 1800px);
+            max-height: 92vh;
+            object-fit: contain;
+            border: 1px solid #444;
+            background: #111;
+        }
+
+        /* FOR TESTING: Ensure one of your tabs has enough content to scroll */
+        /* For example:
+        #conformerGen.tab-content.active {
+            min-height: 150vh;
+        }
+        */
+
+    </style>
+</head>
+<body>
+
+    <div class="parallax-viewport">
+        <div class="parallax-background-layer"></div>
+
+        <div class="page-content-wrapper">
+            <h1>drFrankenstein Report for Molecule: 0Y9</h1>
+
+            <div class="tab-container">
+                <div class="tab-nav">
+                    <button class="tab-button active" onclick="openTab(event, 'conformerGen')">Conformer PCA</button>
+                    <button class="tab-button" onclick="openTab(event, 'chargeCalc')">Charge Calculations</button>
+                    <button class="tab-button" onclick="openTab(event, 'torsions')">Torsions</button>
+                    <button class="tab-button" onclick="openTab(event, 'methodsTab')">Methods</button>
+                    <button class="tab-button" onclick="openTab(event, 'timeReport')">Time Report</button>
+                </div>
+
+                <div id="conformerGen" class="tab-content active">
+                    <style>
+    .pca-summary {
+        display: grid;
+        grid-template-columns: minmax(360px, 1.2fr) minmax(320px, 1fr);
+        gap: 20px;
+        align-items: start;
+        margin-top: 15px;
+    }
+
+    .pca-plot {
+        width: 100%;
+        border: 1px solid #555;
+        background: #111;
+    }
+
+    .plot-toggle {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .plot-toggle-btn {
+        padding: 6px 12px;
+        background-color: #333;
+        color: #fff;
+        border: 1px solid #555;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: bold;
+    }
+
+    .plot-toggle-btn.active {
+        background-color: #00FF00;
+        color: #000;
+        border-color: #00FF00;
+    }
+
+    .plot-panel {
+        display: none;
+    }
+
+    .plot-panel.active {
+        display: block;
+    }
+
+    .pca-side-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .conformer-viewer {
+        border: 1px solid #555;
+        background: #111;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        min-height: 420px;
+    }
+
+    .conformer-viewer-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+
+    .conformer-viewer-label {
+        color: #FFFF00;
+        font-weight: bold;
+        font-size: 0.95em;
+    }
+
+    .conformer-viewer iframe {
+        width: 100%;
+        height: 100%;
+        flex: 1 1 auto;
+        border: 1px solid #333;
+        background: #000;
+    }
+
+    .conformer-viewer-note {
+        margin-top: 8px;
+        font-size: 0.9em;
+        color: #aaa;
+    }
+
+    @media (max-width: 1100px) {
+        .pca-summary {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<h2>Conformer PCA</h2>
+
+
+    <div class="info">
+        <h3><strong>Conformers:</strong> 59</h3>
+    </div>
+
+    <div class="pca-summary">
+        <div>
+            
+                <div class="plot-toggle" id="conformerPlotToggle">
+                    <button class="plot-toggle-btn active" data-target="pcaPlotPanel">PCA</button>
+                    <button class="plot-toggle-btn" data-target="ramachandranPlotPanel">Phi/Psi</button>
+                </div>
+            
+
+            <div id="pcaPlotPanel" class="plot-panel active">
+                <div id="conformerPcaPlot" class="pca-plot">
+                    <div>                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.5.0.min.js" integrity="sha256-fHbNLP+GlIXN+efbQec78UkemUz3NJp7UmfGxC1tNxs=" crossorigin="anonymous"></script>                <div id="a6d73408-17d2-4865-9c89-591ec77dd224" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("a6d73408-17d2-4865-9c89-591ec77dd224")) {                    Plotly.newPlot(                        "a6d73408-17d2-4865-9c89-591ec77dd224",                        [{"customdata":[["0Y9_conformer_20",0.671],["0Y9_conformer_31",0.967],["0Y9_conformer_3",0.209],["0Y9_conformer_37",1.118],["0Y9_conformer_48",1.445],["0Y9_conformer_12",0.464],["0Y9_conformer_9",0.363],["0Y9_conformer_49",1.476],["0Y9_conformer_17",0.608],["0Y9_conformer_29",0.94],["0Y9_conformer_51",1.587],["0Y9_conformer_42",1.234],["0Y9_conformer_45",1.267],["0Y9_conformer_8",0.352],["0Y9_conformer_35",1.108],["0Y9_conformer_44",1.244],["0Y9_conformer_7",0.322],["0Y9_conformer_4",0.241],["0Y9_conformer_11",0.422],["0Y9_conformer_32",0.993],["0Y9_conformer_19",0.653],["0Y9_conformer_57",3.584],["0Y9_conformer_50",1.576],["0Y9_conformer_2",0.178],["0Y9_conformer_15",0.496],["0Y9_conformer_47",1.373],["0Y9_conformer_6",0.309],["0Y9_conformer_16",0.523],["0Y9_conformer_54",2.179],["0Y9_conformer_18",0.627],["0Y9_conformer_56",3.379],["0Y9_conformer_33",1.044],["0Y9_conformer_22",0.722],["0Y9_conformer_28",0.914],["0Y9_conformer_38",1.121],["0Y9_conformer_13",0.48],["0Y9_conformer_5",0.241],["0Y9_conformer_26",0.85],["0Y9_conformer_14",0.486],["0Y9_conformer_43",1.242],["0Y9_conformer_39",1.137],["0Y9_conformer_40",1.154],["0Y9_conformer_25",0.748],["0Y9_conformer_52",1.839],["0Y9_conformer_1",0.0],["0Y9_conformer_30",0.953],["0Y9_conformer_53",2.148],["0Y9_conformer_27",0.892],["0Y9_conformer_34",1.097],["0Y9_conformer_23",0.74],["0Y9_conformer_55",2.313],["0Y9_conformer_21",0.71],["0Y9_conformer_36",1.117],["0Y9_conformer_46",1.328],["0Y9_conformer_58",4.554],["0Y9_conformer_59",5.424],["0Y9_conformer_41",1.2],["0Y9_conformer_10",0.415],["0Y9_conformer_24",0.746]],"hovertemplate":"\u003cb\u003e%{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003ePC1: %{x:.4f}\u003cbr\u003ePC2: %{y:.4f}\u003cbr\u003eEnergy: %{customdata[1]:.4f} kcal\u002fmol\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"cmax":5.424,"cmin":0.0,"color":{"dtype":"f8","bdata":"Rrbz\u002fdR45T+LbOf7qfHuP42XbhKDwMo\u002fF9nO91Pj8T8fhetRuB73PxkEVg4tst0\u002fCKwcWmQ71z8EVg4tsp33P9v5fmq8dOM\u002fFK5H4XoU7j8xCKwcWmT5P1g5tMh2vvM\u002fEoPAyqFF9D+6SQwCK4fWP+58PzVeuvE\u002fgZVDi2zn8z\u002fP91PjpZvUPwwCK4cW2c4\u002fNV66SQwC2z8tsp3vp8bvP0w3iUFg5eQ\u002feekmMQisDECe76fGSzf5P2IQWDm0yMY\u002fWDm0yHa+3z8rhxbZzvf1Py2yne+nxtM\u002fI9v5fmq84D8730+Nl24BQKrx0k1iEOQ\u002f1XjpJjEIC0BOYhBYObTwP7TIdr6fGuc\u002fc2iR7Xw\u002f7T9WDi2yne\u002fxP7gehetRuN4\u002fDAIrhxbZzj8zMzMzMzPrP7TIdr6fGt8\u002frBxaZDvf8z\u002f+1HjpJjHyPxBYObTIdvI\u002fVg4tsp3v5z8GgZVDi2z9PwAAAAAAAAAA5dAi2\u002fl+7j\u002fJdr6fGi8BQCUGgZVDi+w\u002fWmQ730+N8T+uR+F6FK7nPxsv3SQGgQJAuB6F61G45j+sHFpkO9\u002fxP3Noke18P\u002fU\u002fnu+nxks3EkAZBFYOLbIVQDMzMzMzM\u002fM\u002fj8L1KFyP2j+sHFpkO9\u002fnPw=="},"colorbar":{"len":0.8,"outlinecolor":"yellow","thickness":16,"tickfont":{"color":"yellow"},"title":{"font":{"color":"yellow"},"text":"Relative Energy\n(kcal\u002fmol)"},"x":1.05,"y":0.4},"colorscale":[[0.0,"#00FF00"],[0.5,"#FFFFFF"],[1.0,"#FF00FF"]],"line":{"color":"black","width":1},"size":14},"mode":"markers","showlegend":false,"x":{"dtype":"f8","bdata":"DyITKAsrDEBtEGlLq34BwNyUqqSLUvS\u002fuMAX16ZdCMBAWoccTTj9v9a5ZpBOahFArkljKFEXEEAcRkJ4AU39vxKHExZV2fO\u002fprEYvivu8L+wnv4tHs\u002f+v0Ezx0QrBArAOZNilGnSDUBswzUjoKQPQHIISwhpLQjAVfmafVUTC8AkXXSg824QQGEeZedibPO\u002fcw9dyrls87+Ascb8wGIDwBTBFh\u002fUbv2\u002f1\u002fT6C7Xexj\u002frhm2mwxb7v41QHgOgZRJAWoVFwlItB8Bm0IJZuQ0RQExAb+5TCBBA+wBYhIj9778UuFJAvFADQHRQQU+YnwDAQcAODx6Nwz+PoqySXo36v4UOH45OOA5AchDJgzcAAMDcGZzHd9L9v0WbjJfvagfAkkivtl8sD0Cs5DLzNDX+v98mNr1dzxBAJOzlvu2A+r+8tkY8sDIIwMzOhzaR+wbAn4j6\u002fdyx8r\u002fYDyNWFFj6v0zJjYVyfBJAKXdXzRxfAMDtjotH4AoSQN\u002fSk+q\u002fcQHACOtbEZRk\u002fb+8mruIHvcAwCD77hiwHgVA9hUaO95Q+L\u002fRqKtwFV0SQGJSrvd5h\u002f2\u002f59UEla7B+j+\u002f6e8UHn7cPwi9Ej66zPy\u002fN1ds5mLoEED7EJ0jm+L2vw=="},"y":{"dtype":"f8","bdata":"L5UJ1slsDcCVa0HVZlUDQDSZg4uslgBA1gBvK\u002fSUE8Bb7Td20pngPzFEafkltbK\u002f4MjVcMaCzj8xbeJaY8gFQCF\u002fHKgkNQBA9g80zDED8T+3j7aHiEoIQDLqKDUHfRLAWJkyUnMGAsADq4j8XKn0Pw9QD1SwoQ7AbMSlKWqdEcCjkHvrUNLzPw2TsOI48ca\u002f+iVwKRfhAEDC9FqHQbXkP9MBhNLSzv2\u002fT1g1OYYW4b+82OLf\u002fIMGQMInw\u002fcZH\u002fe\u002frD7rU8WmA8C7M6jMS7Tnv9iU9XjSUfM\u002f5BbdG1Dr\u002fD\u002fNMEyw+wUDQJlSABeaQuU\u002fx7nT7wH6+j\u002fit5GJTFzaP2B6RF7+OQ\u002fAS+YpKOutxL\u002f47YEfLhABQFNzQ8IwwQPAXvLc8WLY8z+gI9O7mo39vw6HPjsPj8w\u002fxdX68BYZBEA9c+KEs534v+kVREoqWwfApvkYbH1Z9j+RBPTxHWPLPw0QjuC52\u002fa\u002fB8lfQvdDyj8VT\u002f9g4me+P1rN8U5vwu0\u002fs1yPva5iBkCKm4Y0j2vjP761786I6QBA1SC17JhBwb9oZs2BRdcFwAvkjrpIofo\u002fVYXiu\u002fMhAMA9NwuhtgXwP58+7Dvcl\u002fs\u002fBPWGBSWI7z+S8Cfn8Sy5vw=="},"type":"scatter"},{"customdata":[["0Y9_conformer_49",1.476],["0Y9_conformer_2",0.178],["0Y9_conformer_15",0.496],["0Y9_conformer_16",0.523],["0Y9_conformer_28",0.914],["0Y9_conformer_5",0.241],["0Y9_conformer_14",0.486],["0Y9_conformer_1",0.0],["0Y9_conformer_46",1.328],["0Y9_conformer_41",1.2]],"hovertemplate":"\u003cb\u003e%{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003ePC1: %{x:.4f}\u003cbr\u003ePC2: %{y:.4f}\u003cbr\u003eEnergy: %{customdata[1]:.4f} kcal\u002fmol\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#00FFFF","line":{"color":"#00FFFF","width":2},"size":18,"symbol":"square-open"},"mode":"markers","name":"Torsion scan","x":{"dtype":"f8","bdata":"HEZCeAFN\u002fb+NUB4DoGUSQFqFRcJSLQfA+wBYhIj9779yEMmDNwAAwJJIr7ZfLA9A3yY2vV3PEEBMyY2FcnwSQGJSrvd5h\u002f2\u002fCL0SPrrM\u002fL8="},"y":{"dtype":"f8","bdata":"MW3iWmPIBUDCJ8P3GR\u002f3v6w+61PFpgPA5BbdG1Dr\u002fD9L5iko663Ev17y3PFi2PM\u002fDoc+Ow+PzD8NEI7gudv2vwvkjrpIofo\u002fnz7sO9yX+z8="},"type":"scatter"},{"customdata":[["0Y9_conformer_20",0.671],["0Y9_conformer_31",0.967],["0Y9_conformer_3",0.209],["0Y9_conformer_35",1.108],["0Y9_conformer_4",0.241],["0Y9_conformer_6",0.309],["0Y9_conformer_54",2.179],["0Y9_conformer_18",0.627],["0Y9_conformer_5",0.241],["0Y9_conformer_1",0.0]],"hovertemplate":"\u003cb\u003e%{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003ePC1: %{x:.4f}\u003cbr\u003ePC2: %{y:.4f}\u003cbr\u003eEnergy: %{customdata[1]:.4f} kcal\u002fmol\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#FFA500","line":{"color":"#FFA500","width":2},"size":18,"symbol":"diamond-open"},"mode":"markers","name":"Charge fitting","x":{"dtype":"f8","bdata":"DyITKAsrDEBtEGlLq34BwNyUqqSLUvS\u002fcghLCGktCMBhHmXnYmzzv0xAb+5TCBBAFLhSQLxQA0B0UEFPmJ8AwJJIr7ZfLA9ATMmNhXJ8EkA="},"y":{"dtype":"f8","bdata":"L5UJ1slsDcCVa0HVZlUDQDSZg4uslgBAD1APVLChDsANk7DiOPHGv9iU9XjSUfM\u002fzTBMsPsFA0CZUgAXmkLlP17y3PFi2PM\u002fDRCO4Lnb9r8="},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"title":{"font":{"color":"yellow"},"text":"Conformer PCA of torsional space"},"font":{"color":"yellow","family":"Consolas, Courier New, monospace"},"margin":{"l":70,"r":150,"t":60,"b":60},"legend":{"font":{"color":"yellow"},"x":1.05,"y":0.98,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0, 0, 0, 0.6)","bordercolor":"yellow","borderwidth":1},"paper_bgcolor":"#111111","plot_bgcolor":"#111111","xaxis":{"title":{"font":{"color":"yellow"},"text":"PC1 (27.6% variance)"},"tickfont":{"color":"yellow"},"color":"yellow","gridcolor":"#444444","zerolinecolor":"#888888","linecolor":"yellow"},"yaxis":{"title":{"font":{"color":"yellow"},"text":"PC2 (15.6% variance)"},"tickfont":{"color":"yellow"},"color":"yellow","gridcolor":"#444444","zerolinecolor":"#888888","linecolor":"yellow"}},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+                </div>
+            </div>
+
+            
+                <div id="ramachandranPlotPanel" class="plot-panel">
+                    <div id="ramachandranPlot" class="pca-plot">
+                        <div>                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.5.0.min.js" integrity="sha256-fHbNLP+GlIXN+efbQec78UkemUz3NJp7UmfGxC1tNxs=" crossorigin="anonymous"></script>                <div id="2a401b87-a194-49df-bfb6-3958d1706ff4" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("2a401b87-a194-49df-bfb6-3958d1706ff4")) {                    Plotly.newPlot(                        "2a401b87-a194-49df-bfb6-3958d1706ff4",                        [{"customdata":[["0Y9_conformer_20","CA 1",0.671],["0Y9_conformer_31","CA 1",0.967],["0Y9_conformer_3","CA 1",0.209],["0Y9_conformer_37","CA 1",1.118],["0Y9_conformer_48","CA 1",1.445],["0Y9_conformer_12","CA 1",0.464],["0Y9_conformer_9","CA 1",0.363],["0Y9_conformer_49","CA 1",1.476],["0Y9_conformer_17","CA 1",0.608],["0Y9_conformer_29","CA 1",0.94],["0Y9_conformer_51","CA 1",1.587],["0Y9_conformer_42","CA 1",1.234],["0Y9_conformer_45","CA 1",1.267],["0Y9_conformer_8","CA 1",0.352],["0Y9_conformer_35","CA 1",1.108],["0Y9_conformer_44","CA 1",1.244],["0Y9_conformer_7","CA 1",0.322],["0Y9_conformer_4","CA 1",0.241],["0Y9_conformer_11","CA 1",0.422],["0Y9_conformer_32","CA 1",0.993],["0Y9_conformer_19","CA 1",0.653],["0Y9_conformer_57","CA 1",3.584],["0Y9_conformer_50","CA 1",1.576],["0Y9_conformer_2","CA 1",0.178],["0Y9_conformer_15","CA 1",0.496],["0Y9_conformer_47","CA 1",1.373],["0Y9_conformer_6","CA 1",0.309],["0Y9_conformer_16","CA 1",0.523],["0Y9_conformer_54","CA 1",2.179],["0Y9_conformer_18","CA 1",0.627],["0Y9_conformer_56","CA 1",3.379],["0Y9_conformer_33","CA 1",1.044],["0Y9_conformer_22","CA 1",0.722],["0Y9_conformer_28","CA 1",0.914],["0Y9_conformer_38","CA 1",1.121],["0Y9_conformer_13","CA 1",0.48],["0Y9_conformer_5","CA 1",0.241],["0Y9_conformer_26","CA 1",0.85],["0Y9_conformer_14","CA 1",0.486],["0Y9_conformer_43","CA 1",1.242],["0Y9_conformer_39","CA 1",1.137],["0Y9_conformer_40","CA 1",1.154],["0Y9_conformer_25","CA 1",0.748],["0Y9_conformer_52","CA 1",1.839],["0Y9_conformer_1","CA 1",0.0],["0Y9_conformer_30","CA 1",0.953],["0Y9_conformer_53","CA 1",2.148],["0Y9_conformer_27","CA 1",0.892],["0Y9_conformer_34","CA 1",1.097],["0Y9_conformer_23","CA 1",0.74],["0Y9_conformer_55","CA 1",2.313],["0Y9_conformer_21","CA 1",0.71],["0Y9_conformer_36","CA 1",1.117],["0Y9_conformer_46","CA 1",1.328],["0Y9_conformer_58","CA 1",4.554],["0Y9_conformer_59","CA 1",5.424],["0Y9_conformer_41","CA 1",1.2],["0Y9_conformer_10","CA 1",0.415],["0Y9_conformer_24","CA 1",0.746]],"hovertemplate":"\u003cb\u003e%{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003e%{customdata[1]}\u003cbr\u003ePhi: %{x:.1f}\u00b0\u003cbr\u003ePsi: %{y:.1f}\u00b0\u003cbr\u003eEnergy: %{customdata[2]:.4f} kcal\u002fmol\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"cmax":5.424,"cmin":0.0,"color":{"dtype":"f8","bdata":"Rrbz\u002fdR45T+LbOf7qfHuP42XbhKDwMo\u002fF9nO91Pj8T8fhetRuB73PxkEVg4tst0\u002fCKwcWmQ71z8EVg4tsp33P9v5fmq8dOM\u002fFK5H4XoU7j8xCKwcWmT5P1g5tMh2vvM\u002fEoPAyqFF9D+6SQwCK4fWP+58PzVeuvE\u002fgZVDi2zn8z\u002fP91PjpZvUPwwCK4cW2c4\u002fNV66SQwC2z8tsp3vp8bvP0w3iUFg5eQ\u002feekmMQisDECe76fGSzf5P2IQWDm0yMY\u002fWDm0yHa+3z8rhxbZzvf1Py2yne+nxtM\u002fI9v5fmq84D8730+Nl24BQKrx0k1iEOQ\u002f1XjpJjEIC0BOYhBYObTwP7TIdr6fGuc\u002fc2iR7Xw\u002f7T9WDi2yne\u002fxP7gehetRuN4\u002fDAIrhxbZzj8zMzMzMzPrP7TIdr6fGt8\u002frBxaZDvf8z\u002f+1HjpJjHyPxBYObTIdvI\u002fVg4tsp3v5z8GgZVDi2z9PwAAAAAAAAAA5dAi2\u002fl+7j\u002fJdr6fGi8BQCUGgZVDi+w\u002fWmQ730+N8T+uR+F6FK7nPxsv3SQGgQJAuB6F61G45j+sHFpkO9\u002fxP3Noke18P\u002fU\u002fnu+nxks3EkAZBFYOLbIVQDMzMzMzM\u002fM\u002fj8L1KFyP2j+sHFpkO9\u002fnPw=="},"colorbar":{"len":0.8,"outlinecolor":"yellow","thickness":16,"tickfont":{"color":"yellow"},"title":{"font":{"color":"yellow"},"text":"Energy (kcal\u002fmol)"},"x":1.05,"y":0.4},"colorscale":[[0.0,"#00FF00"],[0.5,"#FFFFFF"],[1.0,"#FF00FF"]],"line":{"color":"black","width":1},"size":14},"mode":"markers","showlegend":false,"x":{"dtype":"f8","bdata":"JmzDJEWLWkBJ94DXBoVbwD6K70b7xFnAUtgh5PZAWMBx7K+eC2BcwDGU5IG9u1hA4hz664roWUBK3487aCpbwMSAGSH1nFrAS2hJtJVJXMCMi2pKWu5bwPE1Bgd8XFnA8f6fETTkWEBEBUjzDMBYQJ5a3\u002fa9s1nAjWonF0hfV8CmD+Q9+7NaQPaM4f2of1rAm2IGke9BWsCWSQfmaepawBs7eeOfw1rAVHMMM5YXVsBvzgNBxAVbwCOLK2YB6VtALdqoupVIW8ARaxbImOZWQADta0gb51lADATJwcyXWcBWfnehaMRVQMWZHS6q7FvA2CjifCjKVsB2hcDAwAVZwPolh4ANjVtATrEpwNobXMBpG05LHT5bwDHwbN0LbVzARITl9QGwWEBKz13bdRxcwIKkOxSvsVhAe6kA0Ao3W8Df+CF\u002fTPNawL9vV8bn3FrA+2LsFSwjXMAjd\u002fWklglbwHdLGsGtf1tA+2UMeiZEXcAyDvhffd1aQJ1DhGkAJVrAGhLcuFV1XMArmdBplEtbwPyFr+18SVZADHDvE82PW8AfPQn+NaNaQEcVQRqFCVzATZh2VX1nVkCuWJ2EpuxdwAe0TDupPFzAv6mzjCjUWUD6QFssiHxdwA=="},"y":{"dtype":"f8","bdata":"+dYw5LpWYEA79yWBfzNXwAw4+UTpKmDAA8tSimwrYMAgOSqFo8BbwE6B\u002fIP8IWPAOr+aHvgfZMA1Wm5+2fVbwECyapQvXWDAo1a3aphbZEBwrrHJPJpcwC\u002fV92LjgV\u002fAYvGH8cCiYECsXe8fJ\u002fpiwAwSr5Obv1\u002fAT2RbORlkYMDS2+Efj+lkwHCvYIJb0F\u002fAdChhd6U4YMDB9drvtApfwPVhoVvfMF3AxfBl02mcXkD5niDwEMtcwEgRrSIoumFA651gHqoXX8Aj9G3Z+DJhQMJRwVveXWTAPDBWPg2nYMBMRCqFbbRfwI7cuQiaqFzAiTfItZZ7XkBX9d7EgTpkQCPK+eF0nF9ACnHg+VyzZEDNKAmjT+lawLAOuGGgTF7ArkfpDd\u002fhYsCwcbuahg9dwECaStxhBGPAHBuKzFC3W8DPTp47r+pewLYjU9HULF\u002fA51fyL2uQZEApxc4jGCNdwJbK8NrbYGFAbsPiqM+WV8DePqST52NfQIzJPAFmHl\u002fAIvz\u002fYfHoWsAB0BL4tvBdwGJEzflrh2DACFrYTit8U8BPja2S\u002fkBeQCcKh9k48VvAwtBCit82TMBdqg0MSChIQCVJcu+peFvAo\u002f0ruV+eY8BIjXppyoxUwA=="},"type":"scatter"},{"customdata":[["0Y9_conformer_49","CA 1",1.476],["0Y9_conformer_2","CA 1",0.178],["0Y9_conformer_15","CA 1",0.496],["0Y9_conformer_16","CA 1",0.523],["0Y9_conformer_28","CA 1",0.914],["0Y9_conformer_5","CA 1",0.241],["0Y9_conformer_14","CA 1",0.486],["0Y9_conformer_1","CA 1",0.0],["0Y9_conformer_46","CA 1",1.328],["0Y9_conformer_41","CA 1",1.2]],"hovertemplate":"\u003cb\u003e%{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003e%{customdata[1]}\u003cbr\u003ePhi: %{x:.1f}\u00b0\u003cbr\u003ePsi: %{y:.1f}\u00b0\u003cbr\u003eEnergy: %{customdata[2]:.4f} kcal\u002fmol\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#00FFFF","line":{"color":"#00FFFF","width":2},"size":16,"symbol":"square-open"},"mode":"markers","name":"Torsion scan","x":{"dtype":"f8","bdata":"St+PO2gqW8AjiytmAelbQC3aqLqVSFvADATJwcyXWcBOsSnA2htcwESE5fUBsFhAgqQ7FK+xWEB3SxrBrX9bQEcVQRqFCVzAB7RMO6k8XMA="},"y":{"dtype":"f8","bdata":"NVpuftn1W8BIEa0iKLphQOudYB6qF1\u002fAPDBWPg2nYMAKceD5XLNkQK5H6Q3f4WLAQJpK3GEEY8CWyvDa22BhQCcKh9k48VvAJUly76l4W8A="},"type":"scatter"},{"customdata":[["0Y9_conformer_20","CA 1",0.671],["0Y9_conformer_31","CA 1",0.967],["0Y9_conformer_3","CA 1",0.209],["0Y9_conformer_35","CA 1",1.108],["0Y9_conformer_4","CA 1",0.241],["0Y9_conformer_6","CA 1",0.309],["0Y9_conformer_54","CA 1",2.179],["0Y9_conformer_18","CA 1",0.627],["0Y9_conformer_5","CA 1",0.241],["0Y9_conformer_1","CA 1",0.0]],"hovertemplate":"\u003cb\u003e%{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003e%{customdata[1]}\u003cbr\u003ePhi: %{x:.1f}\u00b0\u003cbr\u003ePsi: %{y:.1f}\u00b0\u003cbr\u003eEnergy: %{customdata[2]:.4f} kcal\u002fmol\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#FFA500","line":{"color":"#FFA500","width":2},"size":16,"symbol":"diamond-open"},"mode":"markers","name":"Charge fitting","x":{"dtype":"f8","bdata":"JmzDJEWLWkBJ94DXBoVbwD6K70b7xFnAnlrf9r2zWcD2jOH9qH9awADta0gb51lAVn53oWjEVUDFmR0uquxbwESE5fUBsFhAd0sawa1\u002fW0A="},"y":{"dtype":"f8","bdata":"+dYw5LpWYEA79yWBfzNXwAw4+UTpKmDADBKvk5u\u002fX8Bwr2CCW9BfwMJRwVveXWTATEQqhW20X8CO3LkImqhcwK5H6Q3f4WLAlsrw2ttgYUA="},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"title":{"font":{"color":"yellow"},"text":"Ramachandran plot (Phi vs Psi)"},"font":{"color":"yellow","family":"Consolas, Courier New, monospace"},"margin":{"l":70,"r":150,"t":60,"b":60},"legend":{"font":{"color":"yellow"},"x":1.05,"y":0.98,"xanchor":"left","yanchor":"top","bgcolor":"rgba(0, 0, 0, 0.6)","bordercolor":"yellow","borderwidth":1},"paper_bgcolor":"#111111","plot_bgcolor":"#111111","xaxis":{"title":{"font":{"color":"yellow"},"text":"Phi (\u00b0)"},"tickfont":{"color":"yellow"},"color":"yellow","gridcolor":"#444444","zerolinecolor":"#888888","linecolor":"yellow","range":[-180,180],"dtick":60},"yaxis":{"title":{"font":{"color":"yellow"},"text":"Psi (\u00b0)"},"tickfont":{"color":"yellow"},"color":"yellow","gridcolor":"#444444","zerolinecolor":"#888888","linecolor":"yellow","range":[-180,180],"dtick":60}},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+                    </div>
+                </div>
+            
+        </div>
+
+        <div class="pca-side-panel">
+            <div id="conformerViewerContainer" class="conformer-viewer">
+                <div class="conformer-viewer-header">
+                    <h3>Conformer Viewer</h3>
+                    <span id="conformerViewerLabel" class="conformer-viewer-label">None selected</span>
+                </div>
+                <iframe
+                    id="conformerViewerFrame"
+                    title="Conformer 3D Viewer"
+                    sandbox="allow-scripts allow-same-origin">
+                    Your browser does not support iframes.
+                </iframe>
+                <div class="conformer-viewer-note">Hover to preview, click to lock, double-click to unlock.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const conformerHtmlMap = {"0Y9_conformer_1": "Images/conformer_images/0Y9_conformer_1.html", "0Y9_conformer_10": "Images/conformer_images/0Y9_conformer_10.html", "0Y9_conformer_11": "Images/conformer_images/0Y9_conformer_11.html", "0Y9_conformer_12": "Images/conformer_images/0Y9_conformer_12.html", "0Y9_conformer_13": "Images/conformer_images/0Y9_conformer_13.html", "0Y9_conformer_14": "Images/conformer_images/0Y9_conformer_14.html", "0Y9_conformer_15": "Images/conformer_images/0Y9_conformer_15.html", "0Y9_conformer_16": "Images/conformer_images/0Y9_conformer_16.html", "0Y9_conformer_17": "Images/conformer_images/0Y9_conformer_17.html", "0Y9_conformer_18": "Images/conformer_images/0Y9_conformer_18.html", "0Y9_conformer_19": "Images/conformer_images/0Y9_conformer_19.html", "0Y9_conformer_2": "Images/conformer_images/0Y9_conformer_2.html", "0Y9_conformer_20": "Images/conformer_images/0Y9_conformer_20.html", "0Y9_conformer_21": "Images/conformer_images/0Y9_conformer_21.html", "0Y9_conformer_22": "Images/conformer_images/0Y9_conformer_22.html", "0Y9_conformer_23": "Images/conformer_images/0Y9_conformer_23.html", "0Y9_conformer_24": "Images/conformer_images/0Y9_conformer_24.html", "0Y9_conformer_25": "Images/conformer_images/0Y9_conformer_25.html", "0Y9_conformer_26": "Images/conformer_images/0Y9_conformer_26.html", "0Y9_conformer_27": "Images/conformer_images/0Y9_conformer_27.html", "0Y9_conformer_28": "Images/conformer_images/0Y9_conformer_28.html", "0Y9_conformer_29": "Images/conformer_images/0Y9_conformer_29.html", "0Y9_conformer_3": "Images/conformer_images/0Y9_conformer_3.html", "0Y9_conformer_30": "Images/conformer_images/0Y9_conformer_30.html", "0Y9_conformer_31": "Images/conformer_images/0Y9_conformer_31.html", "0Y9_conformer_32": "Images/conformer_images/0Y9_conformer_32.html", "0Y9_conformer_33": "Images/conformer_images/0Y9_conformer_33.html", "0Y9_conformer_34": "Images/conformer_images/0Y9_conformer_34.html", "0Y9_conformer_35": "Images/conformer_images/0Y9_conformer_35.html", "0Y9_conformer_36": "Images/conformer_images/0Y9_conformer_36.html", "0Y9_conformer_37": "Images/conformer_images/0Y9_conformer_37.html", "0Y9_conformer_38": "Images/conformer_images/0Y9_conformer_38.html", "0Y9_conformer_39": "Images/conformer_images/0Y9_conformer_39.html", "0Y9_conformer_4": "Images/conformer_images/0Y9_conformer_4.html", "0Y9_conformer_40": "Images/conformer_images/0Y9_conformer_40.html", "0Y9_conformer_41": "Images/conformer_images/0Y9_conformer_41.html", "0Y9_conformer_42": "Images/conformer_images/0Y9_conformer_42.html", "0Y9_conformer_43": "Images/conformer_images/0Y9_conformer_43.html", "0Y9_conformer_44": "Images/conformer_images/0Y9_conformer_44.html", "0Y9_conformer_45": "Images/conformer_images/0Y9_conformer_45.html", "0Y9_conformer_46": "Images/conformer_images/0Y9_conformer_46.html", "0Y9_conformer_47": "Images/conformer_images/0Y9_conformer_47.html", "0Y9_conformer_48": "Images/conformer_images/0Y9_conformer_48.html", "0Y9_conformer_49": "Images/conformer_images/0Y9_conformer_49.html", "0Y9_conformer_5": "Images/conformer_images/0Y9_conformer_5.html", "0Y9_conformer_50": "Images/conformer_images/0Y9_conformer_50.html", "0Y9_conformer_51": "Images/conformer_images/0Y9_conformer_51.html", "0Y9_conformer_52": "Images/conformer_images/0Y9_conformer_52.html", "0Y9_conformer_53": "Images/conformer_images/0Y9_conformer_53.html", "0Y9_conformer_54": "Images/conformer_images/0Y9_conformer_54.html", "0Y9_conformer_55": "Images/conformer_images/0Y9_conformer_55.html", "0Y9_conformer_56": "Images/conformer_images/0Y9_conformer_56.html", "0Y9_conformer_57": "Images/conformer_images/0Y9_conformer_57.html", "0Y9_conformer_58": "Images/conformer_images/0Y9_conformer_58.html", "0Y9_conformer_59": "Images/conformer_images/0Y9_conformer_59.html", "0Y9_conformer_6": "Images/conformer_images/0Y9_conformer_6.html", "0Y9_conformer_7": "Images/conformer_images/0Y9_conformer_7.html", "0Y9_conformer_8": "Images/conformer_images/0Y9_conformer_8.html", "0Y9_conformer_9": "Images/conformer_images/0Y9_conformer_9.html"};
+            const plotContainer = document.querySelector('#conformerPcaPlot .plotly-graph-div');
+            const ramachandranContainer = document.querySelector('#ramachandranPlot .plotly-graph-div');
+            const viewerFrame = document.getElementById('conformerViewerFrame');
+            const viewerLabel = document.getElementById('conformerViewerLabel');
+            const viewerContainer = document.getElementById('conformerViewerContainer');
+            if (!plotContainer || !viewerFrame || !viewerLabel || !viewerContainer) return;
+
+            let locked = false;
+            let currentConformer = null;
+            function setViewer(conformerName) {
+                const viewerPath = conformerHtmlMap[conformerName];
+                if (!viewerPath) return;
+                viewerFrame.setAttribute('src', viewerPath);
+                viewerLabel.textContent = conformerName + (locked ? ' (locked)' : '');
+                currentConformer = conformerName;
+            }
+
+            const defaultConformer = Object.keys(conformerHtmlMap)[0];
+            if (defaultConformer) {
+                setViewer(defaultConformer);
+            }
+
+            function handleEvent(eventData, shouldLock) {
+                const point = eventData && eventData.points ? eventData.points[0] : null;
+                const conformerName = point && point.customdata ? point.customdata[0] : null;
+                if (!conformerName) return;
+                locked = shouldLock;
+                setViewer(conformerName);
+            }
+
+            function syncViewerHeight() {
+                const activePlot = document.querySelector('.plot-panel.active .pca-plot');
+                if (!activePlot) return;
+                const plotHeight = activePlot.getBoundingClientRect().height;
+                if (plotHeight > 0) {
+                    viewerContainer.style.height = `${plotHeight}px`;
+                }
+            }
+
+            function attachPlotHandlers(container) {
+                if (!container) return;
+                container.on('plotly_hover', function(eventData) {
+                    if (locked) return;
+                    handleEvent(eventData, false);
+                });
+                container.on('plotly_click', function(eventData) {
+                    handleEvent(eventData, true);
+                });
+                container.on('plotly_doubleclick', function() {
+                    locked = false;
+                    if (currentConformer) {
+                        setViewer(currentConformer);
+                    }
+                });
+                container.on('plotly_afterplot', syncViewerHeight);
+            }
+
+            attachPlotHandlers(plotContainer);
+            attachPlotHandlers(ramachandranContainer);
+            window.addEventListener('resize', syncViewerHeight);
+            setTimeout(syncViewerHeight, 0);
+
+            const toggleButtons = document.querySelectorAll('.plot-toggle-btn');
+            const plotPanels = document.querySelectorAll('.plot-panel');
+
+            function resizePlot(panel) {
+                const plotDiv = panel.querySelector('.plotly-graph-div');
+                if (plotDiv && window.Plotly && window.Plotly.Plots) {
+                    window.Plotly.Plots.resize(plotDiv);
+                }
+            }
+
+            if (toggleButtons.length > 0) {
+                toggleButtons.forEach((button) => {
+                    button.addEventListener('click', () => {
+                        if (button.classList.contains('active')) return;
+                        toggleButtons.forEach((btn) => btn.classList.remove('active'));
+                        plotPanels.forEach((panel) => panel.classList.remove('active'));
+                        const targetPanel = document.getElementById(button.dataset.target);
+                        if (targetPanel) {
+                            targetPanel.classList.add('active');
+                            resizePlot(targetPanel);
+                            syncViewerHeight();
+                        }
+                        button.classList.add('active');
+                    });
+                });
+            }
+        });
+    </script>
+
+                </div>
+
+                <div id="chargeCalc" class="tab-content">
+                    <!-- templates/charge_calculations.html -->
+<style>
+    /* Wrapper for both visualization and color bar to ensure tight stacking */
+    .viz-and-colorbar-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 630px; /* Match the width of both elements */
+        margin: 0 auto; /* Center the entire container */
+    }
+
+    /* Visualization iframe container */
+    .charge-viz-wrapper {
+        position: relative;
+        width: 630px; /* Match plot-container width */
+        max-width: 100%; /* Ensure responsiveness */
+        height: 630px; /* Adjust height as needed */
+        margin: 0; /* Remove all margins to eliminate gaps */
+        border: none;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .charge-viz-wrapper iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .iframe-loading-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(20, 20, 20, 0.9);
+        color: #cfcfcf;
+        font-size: 0.95em;
+        letter-spacing: 0.02em;
+        z-index: 2;
+    }
+
+    [data-iframe-loader].iframe-loaded .iframe-loading-overlay {
+        display: none;
+    }
+
+    /* Plot container for color bar */
+    .plot-container {
+        width: 600px; /* Consistent width */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0; /* Remove margins to eliminate gaps */
+        padding-bottom: 25px; /* Add some space at the bottom to prevent cropping */
+    }
+
+    .plot-container img {
+        width: 600px;
+        height: auto;
+        display: block;
+    }
+
+    /* Responsive adjustments for the visualization iframe */
+    @media (max-width: 650px) {
+        .viz-and-colorbar-container {
+            width: 100%; /* Full width on smaller screens */
+        }
+
+        .charge-viz-wrapper {
+            height: 50vw; /* Adjust height based on viewport width */
+            max-height: 450px;
+        }
+
+        .plot-container {
+            width: 100%; /* Match container width */
+        }
+
+        .plot-container img {
+            width: 100%; /* Responsive image width */
+        }
+    }
+
+    .charges-table-container {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem; /* Adds spacing between the two tables */
+        padding: 1rem;
+        background-color: #1a1a1a; /* Light background for contrast */
+        border-radius: 8px; /* Rounded corners for a modern look */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+        max-width: 100%; /* Ensures container fits within parent */
+        overflow-x: auto; /* Allows horizontal scrolling on small screens */
+    }
+
+    .charges-table-container > div {
+        width: 48%; /* Maintains equal width for each table */
+        min-width: 250px; /* Ensures tables don't collapse too much on small screens */
+    }
+
+    .charges-table-container table {
+        width: 100%; /* Full width within each container */
+        border-collapse: collapse; /* Removes gaps between cells */
+        background-color: #1a1a1a; /* White background for tables */
+    }
+
+    .charges-table-container th,
+    .charges-table-container td {
+        padding: 0.75rem; /* Comfortable padding for cells */
+        text-align: left; /* Left-align text for readability */
+        border-bottom: 1px solid gray; /* Subtle row separator */
+    }
+
+    .charges-table-container th {
+        background-color: #8b8b8b; /* Slightly darker header background */
+        font-weight: bold; /* Emphasize headers */
+    }
+
+    .charges-table-container tr:nth-child(even) {
+        background-color: rgb(59, 59, 59); /* Zebra striping for rows */
+    }
+
+    .charges-table-container tr:hover {
+        background-color: rgb(93, 93, 93); /* Highlight row on hover */
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .charges-table-container {
+            flex-direction: column; /* Stack tables vertically on small screens */
+            align-items: center; /* Center tables */
+        }
+
+        .charges-table-container > div {
+            width: 100%; /* Full width for each table */
+            margin-bottom: 1rem; /* Space between stacked tables */
+        }
+    }
+
+</style>
+
+<!-- Main heading for this tab, styled by h2 from index.html -->
+<h2>Charge Calculation Summary</h2>
+
+
+    <!-- Parameter summary using the .info class and table structure -->
+    <!-- The .info class and table, th, td elements will be styled by index.html -->
+    <div class="info">
+        <p><h3><strong>Charge Fitting Protocol: </strong>RESP2</h3></p>
+        <h3><strong>Optimisation Method:</strong> XTB2
+        (ALPB(water))</h3>
+         <h3><strong>Single-Point Method:</strong> revPBE def2-SVP D3BJ
+        (CPCM(water))</h3>       
+        <p><h3><strong>Number of Conformers Used: </strong>10</h3></p>
+    </div>
+
+    <!-- Interactive Molecular Graph -->
+    
+        <h2>Interactive Molecular Graph with Charges</h2>
+        <div class="viz-and-colorbar-container">
+            <div class="charge-viz-wrapper" data-iframe-loader>
+                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                <iframe
+                    data-src="Images/charges_images/molecular_graph.html"
+                    title="Interactive Molecular Graph with Bonds">
+                    Your browser does not support iframes. Please open <a href="Images/charges_images/molecular_graph.html">this link</a> directly.
+                </iframe>
+            </div>
+            
+                <div class="plot-container">
+                    <img src="Images/charges_images/charge_color_bar.png" alt="Color Bar for Charges">
+                </div>
+            
+        </div>
+        <div class="info">
+            <p><h4>The interactive graph shows the molecular structure as a network where:</h4></p>
+            <ul>
+                <li><h4>Nodes represent atoms (colored by partial charge)</h4></li>
+                <li><h4>Edges represent bonds (with calculated bond lengths)</h4></li>
+                <li><h4>Hover over atoms to see detailed information</h4></li>
+                <li><h4>Click and drag to rotate the 3D view</h4></li>
+            </ul>
+        </div>
+    
+
+    <!-- Partial Charges Table -->
+    
+        <h2>Calculated Partial Charges</h2>
+        <div class="charges-table-container" style="display: flex; justify-content: space-between;">
+            <!-- First Table (Left Half) -->
+            <div style="width: 48%;">
+                <table>
+                    <thead>
+                        <tr>
+                            
+                                <th><h3>Atom Name</h3></th>
+                            
+                                <th><h3>Partial Charge</h3></th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>N</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.463</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>CA</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.069</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>C22</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.066</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>C23</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.206</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>C24</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.057</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>C25</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.404</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>C</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.352</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>O</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.472</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H1</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.298</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H22</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.111</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H232</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.118</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H233</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.118</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H24</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.112</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+            <!-- Second Table (Right Half) -->
+            <div style="width: 48%;">
+                <table>
+                    <thead>
+                        <tr>
+                            
+                                <th><h3>Atom Name</h3></th>
+                            
+                                <th><h3>Partial Charge</h3></th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H252</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.164</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H253</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.164</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>C_N</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.106</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>N_N</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.267</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H_N</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.231</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H1_N</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.021</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H2_N</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.021</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H3_N</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.021</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>C_C</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.713</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>O_C</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.605</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>C2_C</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>-0.457</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H1_C</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.126</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H2_C</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.126</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                            <tr>
+                                
+                                    
+                                        <td><h4>H3_C</h4></td>
+                                    
+                                
+                                     
+                                        <td><h4>0.126</h4></td> 
+                                    
+                                
+                            </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    
+
+
+                </div>
+
+                <div id="torsions" class="tab-content">
+                    <style>
+    .torsions-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .torsions-summary-card {
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 15px;
+    }
+
+    .torsions-summary-card h3 {
+        margin-top: 0;
+        color: #00ff00;
+    }
+
+    .torsions-summary-card p {
+        margin: 8px 0;
+    }
+
+    .torsions-summary-card strong {
+        color: #ffffff;
+    }
+
+    .summary-image-container {
+        margin-top: 10px;
+        text-align: center;
+    }
+
+    .summary-image-container img {
+        max-width: 100%;
+        max-height: 460px;
+        border: 1px solid #333;
+        border-radius: 3px;
+        background-color: #2a2a2a;
+    }
+
+    .summary-image-caption {
+        margin: 0 0 8px 0;
+        color: #ffffff;
+        font-weight: bold;
+    }
+
+    .torsion-sub-tab-nav {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+        background-color: #1a1a1a;
+        margin-top: 15px;
+    }
+
+    .torsion-sub-tab-nav button {
+        background-color: #202020;
+        color: #b0b0b0;
+        border: 1px solid #343434;
+        border-radius: 4px;
+        outline: none;
+        cursor: pointer;
+        padding: 6px;
+        transition: 0.3s;
+        font-size: 0.8em;
+        min-height: 112px;
+        text-align: center;
+    }
+
+    .torsion-sub-tab-nav button:hover {
+        background-color: #2c2c2c;
+        color: #ffffff;
+    }
+
+    .torsion-sub-tab-nav button.active {
+        background-color: #333333;
+        color: #ffffff;
+        border-color: var(--score-border-color, #00ff00);
+        box-shadow: 0 0 0 1px var(--score-border-color, #00ff00);
+        font-weight: bold;
+    }
+
+    .torsion-sub-tab-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .torsion-sub-tab-tile img {
+        width: 100%;
+        height: 72px;
+        object-fit: contain;
+        object-position: center;
+        border-radius: 3px;
+        border: 1px solid #454545;
+        background-color: #111111;
+    }
+
+    .torsion-sub-tab-tile .tile-label {
+        width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+
+    .torsion-sub-tab-tile .tile-score {
+        width: 100%;
+        line-height: 1.2;
+        font-size: 0.74em;
+        color: #b8b8b8;
+    }
+
+    .torsion-sub-tab-tile .tile-placeholder {
+        width: 100%;
+        height: 72px;
+        border-radius: 3px;
+        border: 1px dashed #454545;
+        background-color: #151515;
+        color: #8c8c8c;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75em;
+    }
+
+    .torsion-sub-tab-content {
+        display: none;
+        padding: 15px;
+        background-color: #1a1a1a;
+        color: #e0e0e0;
+    }
+
+    .torsion-sub-tab-content.active {
+        display: block;
+    }
+
+    .torsion-sub-tab-content h3,
+    .torsion-sub-tab-content h4,
+    .torsion-sub-tab-content h5,
+    .torsion-sub-tab-content p {
+        color: #e0e0e0;
+    }
+
+    .torsion-sub-tab-content p strong {
+        color: #ffffff;
+    }
+
+    .dihedral-top-section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0;
+        margin-bottom: 25px;
+        align-items: flex-start;
+    }
+
+    .dihedral-info-panel {
+        flex: 1;
+        min-width: 280px;
+    }
+
+    .dihedral-viz-panel {
+        flex: 1;
+        min-width: 350px;
+    }
+
+    .dihedral-viz-panel h3 {
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .viz-iframe-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 630px;
+        height: 330px;
+        margin: 0 auto 10px auto;
+        border: none;
+        overflow: hidden;
+    }
+
+    .viz-iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+    }
+
+    .iframe-loading-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(20, 20, 20, 0.9);
+        color: #cfcfcf;
+        font-size: 0.95em;
+        letter-spacing: 0.02em;
+        z-index: 2;
+    }
+
+    [data-iframe-loader].iframe-error .iframe-loading-overlay {
+        display: none;
+    }
+
+    .iframe-error-overlay {
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 12px;
+        background-color: rgba(20, 20, 20, 0.95);
+        color: #d9d9d9;
+        font-size: 0.9em;
+        z-index: 3;
+    }
+
+    .iframe-error-overlay a {
+        color: #6cb6ff;
+    }
+
+    [data-iframe-loader].iframe-error .iframe-error-overlay {
+        display: flex;
+    }
+
+    [data-iframe-loader].iframe-loaded .iframe-loading-overlay {
+        display: none;
+    }
+
+    .dihedral-plots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: space-around;
+        margin-top: 15px;
+    }
+
+    .dihedral-plots .plot-container {
+        display: block;
+        text-align: center;
+        flex: 1 1 450px;
+        max-width: 800px;
+        background-color: #252525;
+        border: 1px solid #383838;
+        border-radius: 5px;
+        padding: 15px;
+    }
+
+    .dihedral-plots .plot-container p {
+        display: block;
+        color: #e0e0e0;
+        margin-top: 0;
+        margin-bottom: 10px;
+    }
+
+    .dihedral-plots .plot-container p strong {
+        color: #ffffff;
+        font-size: 1.1em;
+    }
+
+    .dihedral-plots .plot-container p.plot-not-available-message {
+        color: #aaaaaa;
+        font-style: italic;
+    }
+
+    .dihedral-plots img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        max-height: 400px;
+        border-radius: 3px;
+        margin: 0 auto;
+    }
+
+    .dihedral-plots .plot-container > *:last-child {
+        margin-bottom: 0;
+    }
+
+    .fitting-block {
+        margin-top: 20px;
+    }
+
+    .fitting-images-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        align-content: center;
+    }
+
+    .image-holder {
+        text-align: center;
+        flex: 1 1 30%;
+        max-width: 500px;
+        padding: 10px;
+        background-color: #232323;
+        border-radius: 4px;
+    }
+
+    .image-holder p strong {
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .image-holder img {
+        max-width: 100%;
+        max-height: 300px;
+        border: 1px solid #333333;
+        background-color: #2a2a2a;
+        border-radius: 3px;
+    }
+
+    @media (max-width: 1200px) {
+        .torsion-sub-tab-nav {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .torsions-summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+    @media (max-width: 768px) {
+        .torsion-sub-tab-nav {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .dihedral-top-section {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .dihedral-info-panel,
+        .dihedral-viz-panel {
+            min-width: 0;
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .torsion-sub-tab-nav {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+</style>
+
+<h2>Torsions Summary</h2>
+
+
+
+
+
+    <div class="torsions-summary-grid">
+        <div class="torsions-summary-card">
+            <h3>Scanning</h3>
+            
+                <p><strong>Scan Method:</strong> Native-GFN2-xTB (ALPB(water))</p>
+                <p><strong>Single-Point Method:</strong> None </p>
+                <p><strong>Number of Conformers Scanned:</strong> 10</p>
+                <p><strong>Number of Rotatable Bonds Considered:</strong> 9</p>
+            
+        </div>
+
+        <div class="torsions-summary-card">
+            <h3>Fitting</h3>
+            
+                <p><strong>Number of Shuffles:</strong> 25</p>
+                <p><strong>Maximum Cosine Functions:</strong> 4</p>
+                <p><strong>L2 Damping on MM Torsion Energies:</strong> 0.1</p>
+                <p><strong>Savitzky-Golay filter on QM Total Energies:</strong> True</p>
+                
+                    <div class="summary-image-container">
+                        <p class="summary-image-caption">Score Heatmap</p>
+                        <img src="Images/fitting_images/all_torsions_fit_score_heatmap.png" alt="Heatmap of final torsion and total fit scores, sorted worst to best">
+                    </div>
+                
+            
+        </div>
+    </div>
+
+    
+        
+        
+        <h2>Data for Individual Dihedrals</h2>
+
+        <div class="torsion-sub-tab-nav">
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button active"
+                        style="--score-border-color: #c62828; border-color: #c62828;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_1')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/cx-cx-c-N_final.png" alt="Final fitting preview for cx-cx-c-N">
+                        
+                        <span class="tile-label">cx-cx-c-N</span>
+                        
+                            <span class="tile-score">Mean score: 13.027</span>
+                        
+                    </span>
+                </button>
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button "
+                        style="--score-border-color: #c62828; border-color: #c62828;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_2')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/ns-cx-c-N_final.png" alt="Final fitting preview for ns-cx-c-N">
+                        
+                        <span class="tile-label">ns-cx-c-N</span>
+                        
+                            <span class="tile-score">Mean score: 10.079</span>
+                        
+                    </span>
+                </button>
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button "
+                        style="--score-border-color: #2e7d32; border-color: #2e7d32;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_3')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/cx-cx-c2-c2_final.png" alt="Final fitting preview for cx-cx-c2-c2">
+                        
+                        <span class="tile-label">cx-cx-c2-c2</span>
+                        
+                            <span class="tile-score">Mean score: 0.118</span>
+                        
+                    </span>
+                </button>
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button "
+                        style="--score-border-color: #2e7d32; border-color: #2e7d32;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_4')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/C-ns-cx-cx_final.png" alt="Final fitting preview for C-ns-cx-cx">
+                        
+                        <span class="tile-label">C-ns-cx-cx</span>
+                        
+                            <span class="tile-score">Mean score: 0.110</span>
+                        
+                    </span>
+                </button>
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button "
+                        style="--score-border-color: #2e7d32; border-color: #2e7d32;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_5')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/hn-ns-cx-c_final.png" alt="Final fitting preview for hn-ns-cx-c">
+                        
+                        <span class="tile-label">hn-ns-cx-c</span>
+                        
+                            <span class="tile-score">Mean score: 0.078</span>
+                        
+                    </span>
+                </button>
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button "
+                        style="--score-border-color: #2e7d32; border-color: #2e7d32;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_6')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/ns-cx-c-o_final.png" alt="Final fitting preview for ns-cx-c-o">
+                        
+                        <span class="tile-label">ns-cx-c-o</span>
+                        
+                            <span class="tile-score">Mean score: 0.076</span>
+                        
+                    </span>
+                </button>
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button "
+                        style="--score-border-color: #2e7d32; border-color: #2e7d32;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_7')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/cx-cx-c-o_final.png" alt="Final fitting preview for cx-cx-c-o">
+                        
+                        <span class="tile-label">cx-cx-c-o</span>
+                        
+                            <span class="tile-score">Mean score: 0.064</span>
+                        
+                    </span>
+                </button>
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button "
+                        style="--score-border-color: #2e7d32; border-color: #2e7d32;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_8')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/C-ns-cx-c_final.png" alt="Final fitting preview for C-ns-cx-c">
+                        
+                        <span class="tile-label">C-ns-cx-c</span>
+                        
+                            <span class="tile-score">Mean score: 0.053</span>
+                        
+                    </span>
+                </button>
+            
+                
+                
+                
+                <button class="torsion-sub-tab-button "
+                        style="--score-border-color: #2e7d32; border-color: #2e7d32;"
+                        onclick="openTorsionsSubTab(event, 'torsions_sub_tab_9')">
+                    
+                    
+                    
+                    <span class="torsion-sub-tab-tile">
+                        
+                            <img src="Images/fitting_images/hn-ns-cx-cx_final.png" alt="Final fitting preview for hn-ns-cx-cx">
+                        
+                        <span class="tile-label">hn-ns-cx-cx</span>
+                        
+                            <span class="tile-score">Mean score: 0.028</span>
+                        
+                    </span>
+                </button>
+            
+        </div>
+
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_1" class="torsion-sub-tab-content active">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> C22-CA-C-N_N</p>
+                        <p><strong>Types:</strong> cx-cx-c-N</p>
+                        <p><strong>Global Minima Angle:</strong> 230°</p>
+                        <p><strong>Barrier Height:</strong> 2.126 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.222</p>
+                            <p><strong>Final Total Score:</strong> 25.832</p>
+                            <p><strong>Mean Score:</strong> 13.027 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>318.1171</td>
+                                            <td>1</td>
+                                            <td>51.75</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>69.396</td>
+                                            <td>2</td>
+                                            <td>-54.36</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>39.8878</td>
+                                            <td>4</td>
+                                            <td>-95.97</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>38.3872</td>
+                                            <td>3</td>
+                                            <td>-3.2</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_cx-cx-c-N_4a2e22fb.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_cx-cx-c-N_4a2e22fb.html"
+                                    title="Molecule 3D Viewer for cx-cx-c-N"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_cx-cx-c-N_4a2e22fb.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/cx-cx-c-N_scanPng.png" alt="Scan energies for cx-cx-c-N">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c-N_fitting.gif" alt="Fitting process for cx-cx-c-N">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c-N_final.png" alt="Final fit for cx-cx-c-N">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c-N_mae.png" alt="Mean average error during fitting for cx-cx-c-N">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_2" class="torsion-sub-tab-content ">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> N-CA-C-N_N</p>
+                        <p><strong>Types:</strong> ns-cx-c-N</p>
+                        <p><strong>Global Minima Angle:</strong> 10°</p>
+                        <p><strong>Barrier Height:</strong> 2.522 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.187</p>
+                            <p><strong>Final Total Score:</strong> 19.971</p>
+                            <p><strong>Mean Score:</strong> 10.079 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>346.1342</td>
+                                            <td>1</td>
+                                            <td>27.28</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>193.1959</td>
+                                            <td>2</td>
+                                            <td>-128.11</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>62.534</td>
+                                            <td>3</td>
+                                            <td>80.14</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>34.6151</td>
+                                            <td>5</td>
+                                            <td>-119.8</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_ns-cx-c-N_95f3b08b.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_ns-cx-c-N_95f3b08b.html"
+                                    title="Molecule 3D Viewer for ns-cx-c-N"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_ns-cx-c-N_95f3b08b.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/ns-cx-c-N_scanPng.png" alt="Scan energies for ns-cx-c-N">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/ns-cx-c-N_fitting.gif" alt="Fitting process for ns-cx-c-N">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/ns-cx-c-N_final.png" alt="Final fit for ns-cx-c-N">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/ns-cx-c-N_mae.png" alt="Mean average error during fitting for ns-cx-c-N">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_3" class="torsion-sub-tab-content ">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> CA-C22-C24-C25</p>
+                        <p><strong>Types:</strong> cx-cx-c2-c2</p>
+                        <p><strong>Global Minima Angle:</strong> 140°</p>
+                        <p><strong>Barrier Height:</strong> 2.982 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.120</p>
+                            <p><strong>Final Total Score:</strong> 0.117</p>
+                            <p><strong>Mean Score:</strong> 0.118 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>1.0646</td>
+                                            <td>2</td>
+                                            <td>171.05</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.7235</td>
+                                            <td>1</td>
+                                            <td>113.85</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.3539</td>
+                                            <td>3</td>
+                                            <td>-153.94</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.267</td>
+                                            <td>5</td>
+                                            <td>-156.69</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_cx-cx-c2-c2_e415aaf0.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_cx-cx-c2-c2_e415aaf0.html"
+                                    title="Molecule 3D Viewer for cx-cx-c2-c2"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_cx-cx-c2-c2_e415aaf0.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/cx-cx-c2-c2_scanPng.png" alt="Scan energies for cx-cx-c2-c2">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c2-c2_fitting.gif" alt="Fitting process for cx-cx-c2-c2">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c2-c2_final.png" alt="Final fit for cx-cx-c2-c2">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c2-c2_mae.png" alt="Mean average error during fitting for cx-cx-c2-c2">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_4" class="torsion-sub-tab-content ">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> C_C-N-CA-C22</p>
+                        <p><strong>Types:</strong> C-ns-cx-cx</p>
+                        <p><strong>Global Minima Angle:</strong> 0°</p>
+                        <p><strong>Barrier Height:</strong> 4.991 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.116</p>
+                            <p><strong>Final Total Score:</strong> 0.104</p>
+                            <p><strong>Mean Score:</strong> 0.110 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>2.782</td>
+                                            <td>1</td>
+                                            <td>142.5</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>1.6544</td>
+                                            <td>2</td>
+                                            <td>97.39</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.6862</td>
+                                            <td>5</td>
+                                            <td>-162.87</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.5725</td>
+                                            <td>3</td>
+                                            <td>-79.33</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_C-ns-cx-cx_9aabbf4b.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_C-ns-cx-cx_9aabbf4b.html"
+                                    title="Molecule 3D Viewer for C-ns-cx-cx"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_C-ns-cx-cx_9aabbf4b.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/C-ns-cx-cx_scanPng.png" alt="Scan energies for C-ns-cx-cx">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/C-ns-cx-cx_fitting.gif" alt="Fitting process for C-ns-cx-cx">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/C-ns-cx-cx_final.png" alt="Final fit for C-ns-cx-cx">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/C-ns-cx-cx_mae.png" alt="Mean average error during fitting for C-ns-cx-cx">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_5" class="torsion-sub-tab-content ">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> H1-N-CA-C</p>
+                        <p><strong>Types:</strong> hn-ns-cx-c</p>
+                        <p><strong>Global Minima Angle:</strong> 0°</p>
+                        <p><strong>Barrier Height:</strong> 5.304 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.064</p>
+                            <p><strong>Final Total Score:</strong> 0.092</p>
+                            <p><strong>Mean Score:</strong> 0.078 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>2.5043</td>
+                                            <td>1</td>
+                                            <td>-101.55</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>1.0666</td>
+                                            <td>2</td>
+                                            <td>-114.54</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.6649</td>
+                                            <td>5</td>
+                                            <td>-156.14</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.5207</td>
+                                            <td>3</td>
+                                            <td>-57.31</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_hn-ns-cx-c_3bbb27bf.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_hn-ns-cx-c_3bbb27bf.html"
+                                    title="Molecule 3D Viewer for hn-ns-cx-c"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_hn-ns-cx-c_3bbb27bf.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/hn-ns-cx-c_scanPng.png" alt="Scan energies for hn-ns-cx-c">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/hn-ns-cx-c_fitting.gif" alt="Fitting process for hn-ns-cx-c">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/hn-ns-cx-c_final.png" alt="Final fit for hn-ns-cx-c">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/hn-ns-cx-c_mae.png" alt="Mean average error during fitting for hn-ns-cx-c">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_6" class="torsion-sub-tab-content ">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> N-CA-C-O</p>
+                        <p><strong>Types:</strong> ns-cx-c-o</p>
+                        <p><strong>Global Minima Angle:</strong> 190°</p>
+                        <p><strong>Barrier Height:</strong> 2.484 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.070</p>
+                            <p><strong>Final Total Score:</strong> 0.081</p>
+                            <p><strong>Mean Score:</strong> 0.076 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>1.7017</td>
+                                            <td>1</td>
+                                            <td>-153.84</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>1.4834</td>
+                                            <td>2</td>
+                                            <td>-175.52</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.3112</td>
+                                            <td>4</td>
+                                            <td>137.51</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_ns-cx-c-o_53f25ca6.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_ns-cx-c-o_53f25ca6.html"
+                                    title="Molecule 3D Viewer for ns-cx-c-o"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_ns-cx-c-o_53f25ca6.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/ns-cx-c-o_scanPng.png" alt="Scan energies for ns-cx-c-o">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/ns-cx-c-o_fitting.gif" alt="Fitting process for ns-cx-c-o">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/ns-cx-c-o_final.png" alt="Final fit for ns-cx-c-o">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/ns-cx-c-o_mae.png" alt="Mean average error during fitting for ns-cx-c-o">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_7" class="torsion-sub-tab-content ">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> C22-CA-C-O</p>
+                        <p><strong>Types:</strong> cx-cx-c-o</p>
+                        <p><strong>Global Minima Angle:</strong> 50°</p>
+                        <p><strong>Barrier Height:</strong> 2.120 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.025</p>
+                            <p><strong>Final Total Score:</strong> 0.102</p>
+                            <p><strong>Mean Score:</strong> 0.064 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>3.1102</td>
+                                            <td>1</td>
+                                            <td>-101.13</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.2755</td>
+                                            <td>4</td>
+                                            <td>61.55</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.2233</td>
+                                            <td>2</td>
+                                            <td>-106.22</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_cx-cx-c-o_f5695e74.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_cx-cx-c-o_f5695e74.html"
+                                    title="Molecule 3D Viewer for cx-cx-c-o"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_cx-cx-c-o_f5695e74.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/cx-cx-c-o_scanPng.png" alt="Scan energies for cx-cx-c-o">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c-o_fitting.gif" alt="Fitting process for cx-cx-c-o">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c-o_final.png" alt="Final fit for cx-cx-c-o">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/cx-cx-c-o_mae.png" alt="Mean average error during fitting for cx-cx-c-o">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_8" class="torsion-sub-tab-content ">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> C_C-N-CA-C</p>
+                        <p><strong>Types:</strong> C-ns-cx-c</p>
+                        <p><strong>Global Minima Angle:</strong> 0°</p>
+                        <p><strong>Barrier Height:</strong> 5.115 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.057</p>
+                            <p><strong>Final Total Score:</strong> 0.050</p>
+                            <p><strong>Mean Score:</strong> 0.053 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>1.4546</td>
+                                            <td>2</td>
+                                            <td>-122.66</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>1.0789</td>
+                                            <td>1</td>
+                                            <td>174.12</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.5917</td>
+                                            <td>3</td>
+                                            <td>175.17</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.3497</td>
+                                            <td>5</td>
+                                            <td>8.09</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_C-ns-cx-c_ebb04671.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_C-ns-cx-c_ebb04671.html"
+                                    title="Molecule 3D Viewer for C-ns-cx-c"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_C-ns-cx-c_ebb04671.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/C-ns-cx-c_scanPng.png" alt="Scan energies for C-ns-cx-c">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/C-ns-cx-c_fitting.gif" alt="Fitting process for C-ns-cx-c">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/C-ns-cx-c_final.png" alt="Final fit for C-ns-cx-c">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/C-ns-cx-c_mae.png" alt="Mean average error during fitting for C-ns-cx-c">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+            
+            
+            
+            
+            
+
+            <div id="torsions_sub_tab_9" class="torsion-sub-tab-content ">
+                <div class="dihedral-top-section">
+                    <div class="dihedral-info-panel">
+                        <h3>Torsion Information</h3>
+                        <p><strong>Atoms:</strong> H1-N-CA-C22</p>
+                        <p><strong>Types:</strong> hn-ns-cx-cx</p>
+                        <p><strong>Global Minima Angle:</strong> 250°</p>
+                        <p><strong>Barrier Height:</strong> 5.615 kcal/mol</p>
+                        
+                            <p><strong>Final Torsion Score:</strong> 0.029</p>
+                            <p><strong>Final Total Score:</strong> 0.027</p>
+                            <p><strong>Mean Score:</strong> 0.028 (tol 0.125)</p>
+                        
+                        
+                            <h5>Final Parameters</h5>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Amplitude (kcal/mol)</th>
+                                        <th>Period</th>
+                                        <th>Phase (degrees)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                        <tr>
+                                            <td>0.8985</td>
+                                            <td>3</td>
+                                            <td>86.81</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.7415</td>
+                                            <td>2</td>
+                                            <td>62.97</td>
+                                        </tr>
+                                    
+                                        <tr>
+                                            <td>0.458</td>
+                                            <td>5</td>
+                                            <td>1.92</td>
+                                        </tr>
+                                    
+                                </tbody>
+                            </table>
+                        
+                    </div>
+
+                    <div class="dihedral-viz-panel">
+                        
+                            <h3>Torsion 3D Visualization</h3>
+                            <div class="viz-iframe-wrapper" data-iframe-loader>
+                                <div class="iframe-loading-overlay" aria-live="polite">Loading visualization...</div>
+                                <div class="iframe-error-overlay" aria-live="polite">
+                                    Unable to load embedded visualization.
+                                    <a href="Images/torsion_images/torsion_hn-ns-cx-cx_9729f6da.html" target="_blank" rel="noopener noreferrer">Open in a new tab</a>.
+                                </div>
+                                <iframe
+                                    class="viz-iframe"
+                                    data-src="Images/torsion_images/torsion_hn-ns-cx-cx_9729f6da.html"
+                                    title="Molecule 3D Viewer for hn-ns-cx-cx"
+                                    sandbox="allow-scripts allow-same-origin">
+                                    Your browser does not support iframes. Please open <a href="Images/torsion_images/torsion_hn-ns-cx-cx_9729f6da.html">this link</a> directly.
+                                </iframe>
+                            </div>
+                        
+                    </div>
+                </div>
+
+                <div class="dihedral-plots">
+                    <div class="plot-container">
+                        <p><strong>Scan Energies</strong></p>
+                        
+                            <img src="Images/torsion_images/hn-ns-cx-cx_scanPng.png" alt="Scan energies for hn-ns-cx-cx">
+                        
+                    </div>
+
+                    <div class="plot-container">
+                        <p><strong>Single-Point Energies</strong></p>
+                        
+                            <p class="plot-not-available-message">Plot not available.</p>
+                        
+                    </div>
+                </div>
+
+                <div class="fitting-block">
+                    <h4>Parameter Fitting</h4>
+                    <div class="fitting-images-container">
+                        
+                            <div class="image-holder">
+                                <p><strong>Fitting Process (GIF)</strong></p>
+                                <img src="Images/fitting_images/hn-ns-cx-cx_fitting.gif" alt="Fitting process for hn-ns-cx-cx">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Final Fit (PNG)</strong></p>
+                                <img src="Images/fitting_images/hn-ns-cx-cx_final.png" alt="Final fit for hn-ns-cx-cx">
+                            </div>
+                        
+
+                        
+                            <div class="image-holder">
+                                <p><strong>Mean Average Error (PNG)</strong></p>
+                                <img src="Images/fitting_images/hn-ns-cx-cx_mae.png" alt="Mean average error during fitting for hn-ns-cx-cx">
+                            </div>
+                        
+                    </div>
+                </div>
+            </div>
+        
+    
+
+
+<script>
+    function bindMergedTorsionIframeErrorHandling(scopeElement) {
+        if (!scopeElement) return;
+        const torsionIframes = scopeElement.querySelectorAll('.viz-iframe[data-src]');
+        torsionIframes.forEach((iframe) => {
+            if (iframe.dataset.torsionErrorBound === 'true') return;
+            iframe.dataset.torsionErrorBound = 'true';
+
+            iframe.addEventListener('error', function() {
+                const loaderContainer = iframe.closest('[data-iframe-loader]');
+                if (loaderContainer) {
+                    loaderContainer.classList.remove('iframe-loaded');
+                    loaderContainer.classList.add('iframe-error');
+                }
+            });
+
+            iframe.addEventListener('load', function() {
+                const loaderContainer = iframe.closest('[data-iframe-loader]');
+                if (loaderContainer) {
+                    loaderContainer.classList.remove('iframe-error');
+                    loaderContainer.classList.add('iframe-loaded');
+                }
+            });
+        });
+    }
+
+    function loadMergedTorsionIframesWithFallback(scopeElement) {
+        if (!scopeElement) return;
+        bindMergedTorsionIframeErrorHandling(scopeElement);
+
+        if (typeof loadDeferredIframes === "function") {
+            loadDeferredIframes(scopeElement);
+        }
+
+        const torsionIframes = scopeElement.querySelectorAll('.viz-iframe[data-src]');
+        torsionIframes.forEach((iframe) => {
+            const loaderContainer = iframe.closest('[data-iframe-loader]');
+            if (!loaderContainer) return;
+
+            if (iframe.getAttribute('src')) {
+                setTimeout(function() {
+                    if (!loaderContainer.classList.contains('iframe-loaded')) {
+                        loaderContainer.classList.add('iframe-error');
+                    }
+                }, 3000);
+            }
+        });
+    }
+
+    function openTorsionsSubTab(evt, subTabName) {
+        var i, subTabContent, subTabButtons;
+        let parentScope = evt.target.closest('.torsion-sub-tab-nav').parentNode;
+
+        subTabContent = parentScope.getElementsByClassName("torsion-sub-tab-content");
+        for (i = 0; i < subTabContent.length; i++) {
+            subTabContent[i].style.display = "none";
+            subTabContent[i].classList.remove("active");
+        }
+
+        subTabButtons = parentScope.getElementsByClassName("torsion-sub-tab-button");
+        for (i = 0; i < subTabButtons.length; i++) {
+            subTabButtons[i].classList.remove("active");
+        }
+
+        let targetContentElement = document.getElementById(subTabName);
+        if (targetContentElement) {
+            targetContentElement.style.display = "block";
+            targetContentElement.classList.add("active");
+            loadMergedTorsionIframesWithFallback(targetContentElement);
+        }
+        if (evt.currentTarget) {
+            evt.currentTarget.classList.add("active");
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const activeSubTabs = document.querySelectorAll('.torsion-sub-tab-content.active');
+        activeSubTabs.forEach(tab => {
+            tab.style.display = 'block';
+            loadMergedTorsionIframesWithFallback(tab);
+        });
+    });
+</script>
+                </div>
+
+                <div id="methodsTab" class="tab-content">
+                    <style>
+    .methods-section {
+        margin-bottom: 20px;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 5px;
+        padding: 15px;
+    }
+
+    .methods-section h3 {
+        margin-top: 0;
+        color: #00ff00;
+    }
+
+    .methods-citations {
+        margin-top: 12px;
+    }
+
+    .methods-citations .protocol-content-text strong {
+        color: #ffffff;
+    }
+
+    .methods-citations .protocol-content-text a {
+        color: yellow;
+    }
+
+    .qm-method-citations {
+        margin-top: 12px;
+        border-top: 1px dashed #3a3a3a;
+        padding-top: 10px;
+    }
+
+    .qm-method-citations .protocol-content-text strong {
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    .qm-method-citations .protocol-content-text a {
+        color: yellow;
+    }
+</style>
+
+
+
+
+
+<h2>Methods</h2>
+
+
+    
+        <div class="methods-section">
+            <h3>Conformer Generation</h3>
+            <div class="protocol-content-text">
+A library of 59 low-energy conformers of capped 0Y9 was generated using ORCA's GOAT protocol. GOAT conformer generation was run with the GFN2-XTB method. These conformers were then used as starting structures for torsion scanning and charge fitting.
+</div>
+            <div class="qm-method-citations">
+        <div class="protocol-content-text"><strong>QM Methods Citations:</strong></div>
+        
+            
+                
+                    <div class="protocol-content-text">Method: GFN2-xTB | Grimme, Stefan, DOI: <a href="https://doi.org/10.1021/acs.jctc.8b01176" target="_blank">doi.org/10.1021/acs.jctc.8b01176</a></div>
+                
+            
+        
+    </div>
+            
+        <div class="methods-citations">
+            
+                <div class="protocol-content-text"><strong>Essential Papers:</strong></div>
+                
+                    <div class="protocol-content-text">Grimme, S., DOI: <a href="https://doi.org/10.1002/anie.202004239" target="_blank">doi.org/10.1002/anie.202004239</a></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/wcms.7019" target="_blank">doi.org/10.1002/wcms.7019</a></div>
+                
+                    <div class="protocol-content-text">de Souza, B., DOI: <a href="https://doi.org/10.1002/anie.202500393" target="_blank">doi.org/10.1002/anie.202500393</a></div>
+                
+            
+
+            
+                <div class="protocol-content-text" style="margin-top: 10px;"><strong>High Priority Papers:</strong></div>
+                
+                    <div class="protocol-content-text">Grimme, S., DOI: <a href="https://doi.org/10.1002/wcms.1493" target="_blank">doi.org/10.1002/wcms.1493</a></div>
+                
+            
+
+            
+                <div class="protocol-content-text" style="margin-top: 10px;"><strong>Suggested Additional Citations:</strong></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/wcms.81" target="_blank">doi.org/10.1002/wcms.81</a></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/wcms.1327" target="_blank">doi.org/10.1002/wcms.1327</a></div>
+                
+                    <div class="protocol-content-text">Riplinger, C., DOI: <a href="https://doi.org/10.1063/5.0004608" target="_blank">doi.org/10.1063/5.0004608</a></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/wcms.1606" target="_blank">doi.org/10.1002/wcms.1606</a></div>
+                
+            
+
+            
+                <div class="protocol-content-text" style="margin-top: 10px;"><strong>Optional Additional Citations:</strong></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1016/s0009-2614(00)00662-x" target="_blank">doi.org/10.1016/s0009-2614(00)00662-x</a></div>
+                
+            
+        </div>
+    
+        </div>
+    
+
+    
+        <div class="methods-section">
+            <h3>Torsion Scanning</h3>
+            <div class="protocol-content-text">
+Torsion scans were performed on the set of rotatable dihedrals selected by the torsion-scan settings for 0Y9. Each selected torsion was scanned over 360 degrees in both forward and backward directions using 10 degree increments (37 points per direction). Relaxed scans were run at the Native-GFN2-xTB level with the ALPB(water) solvation model.                             
+The torsion-scanning workflow was repeated for 10 starting conformers. Only successfully completed forward/backward scan pairs were retained, and the final profile for each torsion was taken as the average over those retained scans.                             </div>
+            <div class="qm-method-citations">
+        <div class="protocol-content-text"><strong>QM Methods Citations:</strong></div>
+        
+            
+                
+                    <div class="protocol-content-text">Method: GFN2-xTB | Grimme, Stefan, DOI: <a href="https://doi.org/10.1021/acs.jctc.8b01176" target="_blank">doi.org/10.1021/acs.jctc.8b01176</a></div>
+                
+            
+        
+    </div>
+            
+        <div class="methods-citations">
+            
+                <div class="protocol-content-text"><strong>Essential Papers:</strong></div>
+                
+                    <div class="protocol-content-text">T. E. Markland, DOI: <a href="https://doi.org/10.1021/acs.jpcb.3c06662" target="_blank">doi.org/10.1021/acs.jpcb.3c06662</a></div>
+                
+                    <div class="protocol-content-text">Kenneth M. Merz Jr., DOI: <a href="https://doi.org/10.1021/acs.jcim.3c01153" target="_blank">doi.org/10.1021/acs.jcim.3c01153</a></div>
+                
+            
+
+            
+
+            
+                <div class="protocol-content-text" style="margin-top: 10px;"><strong>Suggested Additional Citations:</strong></div>
+                
+                    <div class="protocol-content-text">V S Pande, DOI: <a href="https://doi.org/10.1142/9789814295291" target="_blank">doi.org/10.1142/9789814295291</a></div>
+                
+                    <div class="protocol-content-text">Travis E. Oliphant, DOI: <a href="https://doi.org/10.1038/s41586-020-2649-2" target="_blank">doi.org/10.1038/s41586-020-2649-2</a></div>
+                
+            
+
+            
+        </div>
+    
+        </div>
+    
+
+    
+        <div class="methods-section">
+            <h3>Charge Calculations</h3>
+            <div class="protocol-content-text">
+Partial charges for 0Y9 were generated using the RESP2 charge-fitting protocol.                              
+Each conformer was geometry-optimized at the XTB2 level with the ALPB(water) solvation model. Two revPBE def2-SVP D3BJ evaluations were then run: one with the CPCM(water) solvation model and one in the gas phase.                                                    
+This workflow was applied to 10 GOAT-generated conformers of 0Y9.                                                
+MultiWFN was used for RESP charge fitting, and conformer contributions were Boltzmann-weighted using their relative electronic energies.                                                    
+For RESP2, fitting was performed separately for solvated and gas-phase data, then combined as a 60:40 weighted average (solvated:gas-phase).                                                </div>
+            <div class="qm-method-citations">
+        <div class="protocol-content-text"><strong>QM Methods Citations:</strong></div>
+        
+            
+                
+                    <div class="protocol-content-text">Method: GFN2-xTB | Grimme, Stefan, DOI: <a href="https://doi.org/10.1021/acs.jctc.8b01176" target="_blank">doi.org/10.1021/acs.jctc.8b01176</a></div>
+                
+            
+                
+                    <div class="protocol-content-text">Method: revPBE | Yang, W, Title: Zhang, Y.; Yang, W. Phys. Rev. Lett., 1998, 80, 890</div>
+                
+            
+                
+                    <div class="protocol-content-text">Method: D3BJ | Krieg, H, Title: Grimme, S.; Antony, J.; Ehrlich, S.; Krieg, H. J. Chem. Phys., 2010, 132, 154104</div>
+                
+            
+        
+    </div>
+            
+        <div class="methods-citations">
+            
+                <div class="protocol-content-text"><strong>Essential Papers:</strong></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/wcms.7019" target="_blank">doi.org/10.1002/wcms.7019</a></div>
+                
+                    <div class="protocol-content-text">Feiwu Chen, DOI: <a href="https://doi.org/10.1002/jcc.22885" target="_blank">doi.org/10.1002/jcc.22885</a></div>
+                
+                    <div class="protocol-content-text">Tian Lu, DOI: <a href="https://doi.org/10.1039/D1CP02805G" target="_blank">doi.org/10.1039/D1CP02805G</a></div>
+                
+                    <div class="protocol-content-text">Peter A. Kollman, DOI: <a href="https://doi.org/10.1021/ja00074a030" target="_blank">doi.org/10.1021/ja00074a030</a></div>
+                
+                    <div class="protocol-content-text">Michael K. Gilson, DOI: <a href="https://doi.org/10.1038/s42004-020-0291-4" target="_blank">doi.org/10.1038/s42004-020-0291-4</a></div>
+                
+            
+
+            
+                <div class="protocol-content-text" style="margin-top: 10px;"><strong>High Priority Papers:</strong></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/jcc.10318" target="_blank">doi.org/10.1002/jcc.10318</a></div>
+                
+                    <div class="protocol-content-text">Krieg, H., DOI: <a href="https://doi.org/10.1063/1.3382344" target="_blank">doi.org/10.1063/1.3382344</a></div>
+                
+                    <div class="protocol-content-text">Goerigk, L., DOI: <a href="https://doi.org/10.1002/jcc.21759" target="_blank">doi.org/10.1002/jcc.21759</a></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/jcc.26942" target="_blank">doi.org/10.1002/jcc.26942</a></div>
+                
+            
+
+            
+                <div class="protocol-content-text" style="margin-top: 10px;"><strong>Suggested Additional Citations:</strong></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/wcms.81" target="_blank">doi.org/10.1002/wcms.81</a></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/wcms.1327" target="_blank">doi.org/10.1002/wcms.1327</a></div>
+                
+                    <div class="protocol-content-text">Riplinger, C., DOI: <a href="https://doi.org/10.1063/5.0004608" target="_blank">doi.org/10.1063/5.0004608</a></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1002/wcms.1606" target="_blank">doi.org/10.1002/wcms.1606</a></div>
+                
+            
+
+            
+                <div class="protocol-content-text" style="margin-top: 10px;"><strong>Optional Additional Citations:</strong></div>
+                
+                    <div class="protocol-content-text">Neese, F., DOI: <a href="https://doi.org/10.1016/s0009-2614(00)00662-x" target="_blank">doi.org/10.1016/s0009-2614(00)00662-x</a></div>
+                
+            
+        </div>
+    
+        </div>
+    
+
+    
+        <div class="methods-section">
+            <h3>Parameter Fitting</h3>
+            <div class="protocol-content-text">
+MM torsion parameters were optimized iteratively to reproduce the QM torsion profiles from the scanning step. For each torsion, the fitted target was defined as:
+QM(torsion) = QM(total) - MM(total) + MM(torsion)
+where QM(total) comes from the scan data, MM(total) is computed in OpenMM on scan geometries, and MM(torsion) is reconstructed from the current torsion terms. Up to 4 cosine terms were selected from a Fourier representation of QM(torsion), and the resulting amplitudes, phases, and periodicities were written back to the parameter file. This update cycle was repeated for 25 shuffles of torsion order to reduce order-dependent bias.                             </div>
+            <div class="qm-method-citations">
+        <div class="protocol-content-text"><strong>QM Methods Citations:</strong></div>
+        
+            <div class="protocol-content-text">None found.</div>
+        
+    </div>
+            
+        <div class="methods-citations">
+            
+                <div class="protocol-content-text"><strong>Essential Papers:</strong></div>
+                
+                    <div class="protocol-content-text">T. E. Markland, DOI: <a href="https://doi.org/10.1021/acs.jpcb.3c06662" target="_blank">doi.org/10.1021/acs.jpcb.3c06662</a></div>
+                
+                    <div class="protocol-content-text">Kenneth M. Merz Jr., DOI: <a href="https://doi.org/10.1021/acs.jcim.3c01153" target="_blank">doi.org/10.1021/acs.jcim.3c01153</a></div>
+                
+            
+
+            
+
+            
+                <div class="protocol-content-text" style="margin-top: 10px;"><strong>Suggested Additional Citations:</strong></div>
+                
+                    <div class="protocol-content-text">V S Pande, DOI: <a href="https://doi.org/10.1142/9789814295291" target="_blank">doi.org/10.1142/9789814295291</a></div>
+                
+                    <div class="protocol-content-text">Travis E. Oliphant, DOI: <a href="https://doi.org/10.1038/s41586-020-2649-2" target="_blank">doi.org/10.1038/s41586-020-2649-2</a></div>
+                
+            
+
+            
+        </div>
+    
+        </div>
+    
+
+                </div>
+
+                <div id="timeReport" class="tab-content">
+                    <style>
+    .time-tabs {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .time-tab-button {
+        background-color: #1e1e1e;
+        color: #e0e0e0;
+        border: 1px solid #00FF00;
+        padding: 8px 16px;
+        cursor: pointer;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .time-tab-button.active {
+        background-color: #00FF00;
+        color: #000000;
+    }
+
+    .time-tab-content {
+        display: none;
+        margin-top: 15px;
+    }
+
+    .time-tab-content.active {
+        display: block;
+    }
+
+    .time-plots {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px; /* Space between plots */
+        justify-content: space-around; /* Distribute plots nicely */
+        margin-top: 15px;
+    }
+
+    .time-plots .plot-container {
+        text-align: center;
+        flex: 1 1 1800px; /* Adjusted basis for potentially more plots or better wrapping */
+        max-width: 1800px; /* Max width for each plot container */
+    }
+
+    /* Added/Modified styles for the image */
+    .time-plots .plot-container img {
+        width: 100%;      /* Make image fill container width */
+        height: auto;       /* Maintain aspect ratio */
+        max-width: 100%;  /* Ensure it doesn't overflow its container */
+        display: block;     /* Removes extra space below if it's an inline element */
+                            /* and allows margin auto for horizontal centering if width is less than 100% */
+    }
+    /* End of added/modified styles */
+
+    .time-plots .plot-container p {
+        color: #e0e0e0;
+    }
+    .time-plots .plot-container p strong {
+        color: #ffffff;
+    }
+</style>
+
+<h2> Time Report Summary</h2>
+<div class="time-tabs">
+    <button class="time-tab-button active" onclick="openTimeTab(event, 'timeTotal')">Total Time</button>
+    <button class="time-tab-button" onclick="openTimeTab(event, 'timeCpu')">CPU Time</button>
+</div>
+
+<div id="timeTotal" class="time-tab-content active">
+    
+        <div class="time-plots">
+            <div class="plot-container">
+                <img src="Images/time_data/gantt_chart.png" alt="Total Time Gantt">
+            </div>
+        </div>
+    
+</div>
+
+<div id="timeCpu" class="time-tab-content">
+    
+        <div class="time-plots">
+            <div class="plot-container">
+                <img src="Images/time_data/gantt_chart_cpu.png" alt="CPU Time Gantt">
+            </div>
+        </div>
+    
+</div>
+
+<script>
+    function openTimeTab(evt, tabName) {
+        var tabcontent = document.getElementsByClassName("time-tab-content");
+        for (var i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.remove("active");
+        }
+        var tabbuttons = document.getElementsByClassName("time-tab-button");
+        for (var i = 0; i < tabbuttons.length; i++) {
+            tabbuttons[i].classList.remove("active");
+        }
+        const activeTab = document.getElementById(tabName);
+        if (activeTab) {
+            activeTab.classList.add("active");
+        }
+        if (evt && evt.currentTarget) {
+            evt.currentTarget.classList.add("active");
+        }
+    }
+</script>
+                </div>
+            </div> <!-- End of tab-container -->
+        </div> <!-- End of page-content-wrapper -->
+    </div> <!-- End of parallax-viewport -->
+    <div id="pngPopoutModal" class="png-popout-modal" aria-hidden="true">
+        <button type="button" class="png-popout-close" id="pngPopoutClose">Close (Esc)</button>
+        <img id="pngPopoutImage" alt="Expanded report plot">
+    </div>
+
+    <script>
+        function isPngSource(src) {
+            return typeof src === 'string' && /\.png(?:$|[?#])/i.test(src.trim());
+        }
+
+        function markClickablePngs(scopeElement) {
+            if (!scopeElement) return;
+            const images = scopeElement.querySelectorAll('img');
+            images.forEach((img) => {
+                if (img.dataset.popoutReady === 'true') return;
+                const src = img.getAttribute('src') || '';
+                if (!isPngSource(src)) return;
+                img.dataset.popoutReady = 'true';
+                img.classList.add('report-clickable-png');
+                if (!img.title) {
+                    img.title = 'Click to open enlarged image';
+                }
+            });
+        }
+
+        function openModalFallback(src, alt) {
+            const modal = document.getElementById('pngPopoutModal');
+            const modalImg = document.getElementById('pngPopoutImage');
+            if (!modal || !modalImg) return;
+            modalImg.src = src;
+            modalImg.alt = alt || 'Expanded report plot';
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeModalFallback() {
+            const modal = document.getElementById('pngPopoutModal');
+            const modalImg = document.getElementById('pngPopoutImage');
+            if (!modal || !modalImg) return;
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+            modalImg.removeAttribute('src');
+        }
+
+        function openPngPopout(imgElement) {
+            const src = imgElement.getAttribute('src');
+            if (!isPngSource(src)) return;
+            const alt = imgElement.getAttribute('alt') || 'Expanded report plot';
+            openModalFallback(src, alt);
+        }
+
+        function attachIframeLoadHandler(iframe) {
+            if (!iframe || iframe.dataset.loaderBound === 'true') return;
+            iframe.dataset.loaderBound = 'true';
+
+            const loaderContainer = iframe.closest('[data-iframe-loader]');
+            if (!loaderContainer) return;
+
+            iframe.addEventListener('load', function() {
+                loaderContainer.classList.add('iframe-loaded');
+            }, { once: true });
+        }
+
+        function loadDeferredIframes(scopeElement) {
+            if (!scopeElement) return;
+            const deferredIframes = scopeElement.querySelectorAll('iframe[data-src]:not([src])');
+            deferredIframes.forEach((iframe) => {
+                attachIframeLoadHandler(iframe);
+                iframe.setAttribute('src', iframe.getAttribute('data-src'));
+            });
+        }
+
+        function openTab(evt, tabName) {
+            var tabcontent = document.getElementsByClassName("tab-content");
+            for (var i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+            var tabbuttons = document.getElementsByClassName("tab-button");
+            for (var i = 0; i < tabbuttons.length; i++) {
+                tabbuttons[i].classList.remove("active");
+            }
+            const activeTab = document.getElementById(tabName);
+            activeTab.style.display = "block";
+            activeTab.classList.add("active");
+            loadDeferredIframes(activeTab);
+            markClickablePngs(activeTab);
+            evt.currentTarget.classList.add("active");
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const allDeferredIframes = document.querySelectorAll('iframe[data-src]');
+            allDeferredIframes.forEach((iframe) => attachIframeLoadHandler(iframe));
+            const activeTab = document.querySelector('.tab-content.active');
+            loadDeferredIframes(activeTab);
+            markClickablePngs(document);
+
+            document.addEventListener('click', function(event) {
+                const targetImg = event.target.closest('img.report-clickable-png');
+                if (targetImg) {
+                    event.preventDefault();
+                    openPngPopout(targetImg);
+                    return;
+                }
+
+                const modal = document.getElementById('pngPopoutModal');
+                const closeButton = document.getElementById('pngPopoutClose');
+                if (!modal) return;
+
+                if (event.target === modal || event.target === closeButton) {
+                    closeModalFallback();
+                }
+            });
+
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape') {
+                    closeModalFallback();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

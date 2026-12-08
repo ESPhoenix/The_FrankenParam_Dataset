@@ -1,0 +1,49 @@
+<style>html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; } #3dmolviewer_1795392225176424 { width: 100% !important; height: 100% !important; display: flex; align-items: center; justify-content: center; } #3dmolviewer_1795392225176424 canvas { width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; display: block; }</style><div id="3dmolviewer_1795392225176424"  style="position: relative; width: 320px; height: 320px;">
+        <p id="3dmolwarning_1795392225176424" style="background-color:#ffcccc;color:black">3Dmol.js failed to load for some reason.  Please check your browser console for error messages.<br></p>
+        </div>
+<script>
+
+var loadScriptAsync = function(uri){
+  return new Promise((resolve, reject) => {
+    //this is to ignore the existence of requirejs amd
+    var savedexports, savedmodule;
+    if (typeof exports !== 'undefined') savedexports = exports;
+    else exports = {}
+    if (typeof module !== 'undefined') savedmodule = module;
+    else module = {}
+
+    var tag = document.createElement('script');
+    tag.src = uri;
+    tag.async = true;
+    tag.onload = () => {
+        exports = savedexports;
+        module = savedmodule;
+        resolve();
+    };
+  var firstScriptTag = document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+});
+};
+
+if(typeof $3Dmolpromise === 'undefined') {
+$3Dmolpromise = null;
+  $3Dmolpromise = loadScriptAsync('https://cdn.jsdelivr.net/npm/3dmol@2.5.4/build/3Dmol-min.js');
+}
+
+var viewer_1795392225176424 = null;
+var warn = document.getElementById("3dmolwarning_1795392225176424");
+if(warn) {
+    warn.parentNode.removeChild(warn);
+}
+$3Dmolpromise.then(function() {
+viewer_1795392225176424 = $3Dmol.createViewer(document.getElementById("3dmolviewer_1795392225176424"),{backgroundColor:"white"});
+viewer_1795392225176424.zoomTo();
+	viewer_1795392225176424.addModel("29\n-5.0101113286 converged=true\nN         -0.62432        2.50287       -0.45640\nC         -0.26778        1.16761       -0.24004\nC         -1.31904        0.22904        0.19404\nO         -1.80789        0.34198        1.30085\nC          0.99763        0.77370       -0.40377\nC          1.49055       -0.62450       -0.12955\nC          0.90373       -1.50645        0.97470\nO          0.64375       -1.74024       -0.41115\nC          2.02483        1.76174       -0.89269\nO          2.16508        2.89992       -0.03968\nH          0.16908        3.15693       -0.52019\nH          2.53854       -0.79604       -0.41651\nH          1.51594       -2.28056        1.46029\nH          0.03637       -1.15841        1.55551\nH          1.74586        2.13490       -1.88898\nH          3.01195        1.28967       -1.00002\nH          2.30296        2.61143        0.89724\nC         -2.61376       -1.75662       -0.21905\nN         -1.71446       -0.71211       -0.65984\nH         -1.12279       -0.95455       -1.43743\nH         -3.22851       -1.37628        0.59429\nH         -3.26405       -2.07944       -1.03079\nH         -2.04580       -2.60992        0.15016\nC         -1.81362        3.09460       -0.53456\nO         -1.92251        4.30394       -0.73975\nC         -3.08374        2.30245       -0.37361\nH         -3.14465        1.88304        0.63021\nH         -3.94231        2.94889       -0.52730\nH         -3.12905        1.49445       -1.09300\n","xyz",{"keepH": true});
+	viewer_1795392225176424.setStyle({"elem": "C"},{"stick": {"radius": 0.2, "color": "#FF4500"}, "sphere": {"scale": 0.3, "color": "#FF4500"}});
+	viewer_1795392225176424.setStyle({"elem": "C", "invert": true},{"stick": {"radius": 0.2}, "sphere": {"scale": 0.3}});
+	viewer_1795392225176424.setBackgroundColor("black");
+	viewer_1795392225176424.zoomTo();
+	viewer_1795392225176424.render();
+viewer_1795392225176424.render();
+});
+</script><script>function resize_1795392225176424() {  if (typeof viewer_1795392225176424 !== 'undefined' && viewer_1795392225176424) {    viewer_1795392225176424.resize();    viewer_1795392225176424.render();  }}window.addEventListener('load', resize_1795392225176424);window.addEventListener('resize', resize_1795392225176424);$3Dmolpromise && $3Dmolpromise.then(function(){ resize_1795392225176424(); });</script>

@@ -1,0 +1,124 @@
+!!index array str
+ "0Y9"
+!entry.0Y9.unit.atoms table  str name  str type  int typex  int resx  int flags  int seq  int elmnt  dbl chg
+ "N" "ns" 0 1 131072 1 7 -0.463000
+ "CA" "cx" 0 1 131072 2 6 0.069000
+ "C22" "cx" 0 1 131072 3 6 -0.066000
+ "C23" "cx" 0 1 131072 4 6 -0.206000
+ "C24" "c2" 0 1 131072 5 6 -0.057000
+ "C25" "c2" 0 1 131072 6 6 -0.404000
+ "C" "c" 0 1 131072 7 6 0.352000
+ "O" "o" 0 1 131072 8 8 -0.472000
+ "H1" "hn" 0 1 131072 9 1 0.298000
+ "H22" "hc" 0 1 131072 10 1 0.111000
+ "H232" "hc" 0 1 131072 11 1 0.118000
+ "H233" "hc" 0 1 131072 12 1 0.118000
+ "H24" "ha" 0 1 131072 13 1 0.112000
+ "H252" "ha" 0 1 131072 14 1 0.164000
+ "H253" "ha" 0 1 131072 15 1 0.164000
+!entry.0Y9.unit.atomspertinfo table  str pname  str ptype  int ptypex  int pelmnt  dbl pchg
+ "N" "ns" 0 -1 0.0
+ "CA" "cx" 0 -1 0.0
+ "C22" "cx" 0 -1 0.0
+ "C23" "cx" 0 -1 0.0
+ "C24" "c2" 0 -1 0.0
+ "C25" "c2" 0 -1 0.0
+ "C" "c" 0 -1 0.0
+ "O" "o" 0 -1 0.0
+ "H1" "hn" 0 -1 0.0
+ "H22" "hc" 0 -1 0.0
+ "H232" "hc" 0 -1 0.0
+ "H233" "hc" 0 -1 0.0
+ "H24" "ha" 0 -1 0.0
+ "H252" "ha" 0 -1 0.0
+ "H253" "ha" 0 -1 0.0
+!entry.0Y9.unit.boundbox array dbl
+ -1.000000
+ 0.0
+ 0.0
+ 0.0
+ 0.0
+!entry.0Y9.unit.childsequence single int
+ 2
+!entry.0Y9.unit.connect array int
+ 1
+ 7
+!entry.0Y9.unit.connectivity table  int atom1x  int atom2x  int flags
+ 1 2 1
+ 1 9 1
+ 2 3 1
+ 2 4 1
+ 2 7 1
+ 3 4 1
+ 3 5 1
+ 3 10 1
+ 4 11 1
+ 4 12 1
+ 5 6 2
+ 5 13 1
+ 6 14 1
+ 6 15 1
+ 7 8 2
+!entry.0Y9.unit.hierarchy table  str abovetype  int abovex  str belowtype  int belowx
+ "U" 0 "R" 1
+ "R" 1 "A" 1
+ "R" 1 "A" 2
+ "R" 1 "A" 3
+ "R" 1 "A" 4
+ "R" 1 "A" 5
+ "R" 1 "A" 6
+ "R" 1 "A" 7
+ "R" 1 "A" 8
+ "R" 1 "A" 9
+ "R" 1 "A" 10
+ "R" 1 "A" 11
+ "R" 1 "A" 12
+ "R" 1 "A" 13
+ "R" 1 "A" 14
+ "R" 1 "A" 15
+!entry.0Y9.unit.name single str
+ "0Y9"
+!entry.0Y9.unit.positions table  dbl x  dbl y  dbl z
+ -1.257000 1.632000 -0.797000
+ -0.465000 0.701000 0.018000
+ 1.053000 0.889000 0.031000
+ 0.226000 1.263000 1.262000
+ 1.908000 -0.349000 0.116000
+ 2.761000 -0.623000 -0.839000
+ -0.992000 -0.709000 0.091000
+ -0.322000 -1.579000 0.595000
+ -1.791000 2.260000 -0.180000
+ 1.778000 1.414000 -0.609000
+ 0.294000 0.654000 2.176000
+ 0.109000 2.169000 1.874000
+ 1.816000 -1.023000 0.981000
+ 3.385000 -1.527000 -0.777000
+ 2.854000 0.051000 -1.704000
+!entry.0Y9.unit.residueconnect table  int c1x  int c2x  int c3x  int c4x  int c5x  int c6x
+ 0 0 0 0 0 0
+!entry.0Y9.unit.residues table  str name  int seq  int childseq  int startatomx  str restype  int imagingx
+ "0Y9" 1 28 1 "?" 0
+!entry.0Y9.unit.residuesPdbSequenceNumber array int
+ 0
+!entry.0Y9.unit.solventcap array dbl
+ -1.000000
+ 0.0
+ 0.0
+ 0.0
+ 0.0
+!entry.0Y9.unit.velocities table  dbl x  dbl y  dbl z
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0

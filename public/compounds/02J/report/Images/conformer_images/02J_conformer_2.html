@@ -1,0 +1,49 @@
+<style>html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; } #3dmolviewer_17950124053080165 { width: 100% !important; height: 100% !important; display: flex; align-items: center; justify-content: center; } #3dmolviewer_17950124053080165 canvas { width: auto !important; height: auto !important; max-width: 100%; max-height: 100%; display: block; }</style><div id="3dmolviewer_17950124053080165"  style="position: relative; width: 320px; height: 320px;">
+        <p id="3dmolwarning_17950124053080165" style="background-color:#ffcccc;color:black">3Dmol.js failed to load for some reason.  Please check your browser console for error messages.<br></p>
+        </div>
+<script>
+
+var loadScriptAsync = function(uri){
+  return new Promise((resolve, reject) => {
+    //this is to ignore the existence of requirejs amd
+    var savedexports, savedmodule;
+    if (typeof exports !== 'undefined') savedexports = exports;
+    else exports = {}
+    if (typeof module !== 'undefined') savedmodule = module;
+    else module = {}
+
+    var tag = document.createElement('script');
+    tag.src = uri;
+    tag.async = true;
+    tag.onload = () => {
+        exports = savedexports;
+        module = savedmodule;
+        resolve();
+    };
+  var firstScriptTag = document.getElementsByTagName('script')[0];
+  firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+});
+};
+
+if(typeof $3Dmolpromise === 'undefined') {
+$3Dmolpromise = null;
+  $3Dmolpromise = loadScriptAsync('https://cdn.jsdelivr.net/npm/3dmol@2.5.4/build/3Dmol-min.js');
+}
+
+var viewer_17950124053080165 = null;
+var warn = document.getElementById("3dmolwarning_17950124053080165");
+if(warn) {
+    warn.parentNode.removeChild(warn);
+}
+$3Dmolpromise.then(function() {
+viewer_17950124053080165 = $3Dmol.createViewer(document.getElementById("3dmolviewer_17950124053080165"),{backgroundColor:"white"});
+viewer_17950124053080165.zoomTo();
+	viewer_17950124053080165.addModel("24\n-2.9617122045 converged=true\nC         -0.82013        0.47787        0.78211\nC         -1.94322       -0.04367        0.23573\nC         -3.36041        0.44172        0.40735\nO         -1.55701       -1.09096       -0.50445\nN         -0.35693       -1.22911       -0.44655\nC          0.24242       -0.34025        0.30695\nC          1.63446       -0.04189        0.72064\nO          1.80008        0.90742        1.45875\nH         -0.71502        1.34462        1.45156\nH         -3.76090        0.79725       -0.55337\nH         -4.00266       -0.37847        0.76221\nH         -3.41769        1.26566        1.13419\nC          4.01893       -0.40721        0.76633\nN          2.68627       -0.75363        0.32710\nH          2.58048       -1.55388       -0.29374\nH          4.64658       -0.15821       -0.08714\nH          3.94998        0.46273        1.41989\nH          4.46113       -1.23105        1.32155\nC          0.23271       -2.21686       -1.11412\nO          1.43081       -2.41210       -1.10245\nC         -0.62444       -3.13314       -1.91992\nH         -1.67053       -2.84631       -1.84877\nH         -0.31976       -3.10378       -2.96598\nH         -0.51315       -4.15576       -1.56386\n","xyz",{"keepH": true});
+	viewer_17950124053080165.setStyle({"elem": "C"},{"stick": {"radius": 0.2, "color": "#0000FF"}, "sphere": {"scale": 0.3, "color": "#0000FF"}});
+	viewer_17950124053080165.setStyle({"elem": "C", "invert": true},{"stick": {"radius": 0.2}, "sphere": {"scale": 0.3}});
+	viewer_17950124053080165.setBackgroundColor("black");
+	viewer_17950124053080165.zoomTo();
+	viewer_17950124053080165.render();
+viewer_17950124053080165.render();
+});
+</script><script>function resize_17950124053080165() {  if (typeof viewer_17950124053080165 !== 'undefined' && viewer_17950124053080165) {    viewer_17950124053080165.resize();    viewer_17950124053080165.render();  }}window.addEventListener('load', resize_17950124053080165);window.addEventListener('resize', resize_17950124053080165);$3Dmolpromise && $3Dmolpromise.then(function(){ resize_17950124053080165(); });</script>

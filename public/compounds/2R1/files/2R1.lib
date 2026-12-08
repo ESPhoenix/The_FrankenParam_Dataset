@@ -1,0 +1,136 @@
+!!index array str
+ "2R1"
+!entry.2R1.unit.atoms table  str name  str type  int typex  int resx  int flags  int seq  int elmnt  dbl chg
+ "N" "ns" 0 1 131072 1 7 -0.338000
+ "CA" "ce" 0 1 131072 2 6 -0.087000
+ "C" "c" 0 1 131072 3 6 0.400000
+ "O" "o" 0 1 131072 4 8 -0.470000
+ "CB" "c2" 0 1 131072 5 6 -0.026000
+ "CG1" "cx" 0 1 131072 6 6 -0.027000
+ "CD" "cx" 0 1 131072 7 6 -0.146000
+ "OD1" "op" 0 1 131072 8 8 -0.222000
+ "CG2" "c3" 0 1 131072 9 6 0.225000
+ "OD2" "oh" 0 1 131072 10 8 -0.548000
+ "H1" "hn" 0 1 131072 11 1 0.273000
+ "HG1" "h1" 0 1 131072 12 1 0.125000
+ "HD2" "h1" 0 1 131072 13 1 0.133000
+ "HD3" "h1" 0 1 131072 14 1 0.133000
+ "HG22" "h1" 0 1 131072 15 1 0.024000
+ "HG23" "h1" 0 1 131072 16 1 0.024000
+ "HD21" "ho" 0 1 131072 17 1 0.376000
+!entry.2R1.unit.atomspertinfo table  str pname  str ptype  int ptypex  int pelmnt  dbl pchg
+ "N" "ns" 0 -1 0.0
+ "CA" "ce" 0 -1 0.0
+ "C" "c" 0 -1 0.0
+ "O" "o" 0 -1 0.0
+ "CB" "c2" 0 -1 0.0
+ "CG1" "cx" 0 -1 0.0
+ "CD" "cx" 0 -1 0.0
+ "OD1" "op" 0 -1 0.0
+ "CG2" "c3" 0 -1 0.0
+ "OD2" "oh" 0 -1 0.0
+ "H1" "hn" 0 -1 0.0
+ "HG1" "h1" 0 -1 0.0
+ "HD2" "h1" 0 -1 0.0
+ "HD3" "h1" 0 -1 0.0
+ "HG22" "h1" 0 -1 0.0
+ "HG23" "h1" 0 -1 0.0
+ "HD21" "ho" 0 -1 0.0
+!entry.2R1.unit.boundbox array dbl
+ -1.000000
+ 0.0
+ 0.0
+ 0.0
+ 0.0
+!entry.2R1.unit.childsequence single int
+ 2
+!entry.2R1.unit.connect array int
+ 1
+ 3
+!entry.2R1.unit.connectivity table  int atom1x  int atom2x  int flags
+ 1 2 1
+ 1 11 1
+ 2 3 1
+ 2 5 2
+ 3 4 2
+ 5 6 1
+ 5 9 1
+ 6 7 1
+ 6 8 1
+ 6 12 1
+ 7 8 1
+ 7 13 1
+ 7 14 1
+ 9 10 1
+ 9 15 1
+ 9 16 1
+ 10 17 1
+!entry.2R1.unit.hierarchy table  str abovetype  int abovex  str belowtype  int belowx
+ "U" 0 "R" 1
+ "R" 1 "A" 1
+ "R" 1 "A" 2
+ "R" 1 "A" 3
+ "R" 1 "A" 4
+ "R" 1 "A" 5
+ "R" 1 "A" 6
+ "R" 1 "A" 7
+ "R" 1 "A" 8
+ "R" 1 "A" 9
+ "R" 1 "A" 10
+ "R" 1 "A" 11
+ "R" 1 "A" 12
+ "R" 1 "A" 13
+ "R" 1 "A" 14
+ "R" 1 "A" 15
+ "R" 1 "A" 16
+ "R" 1 "A" 17
+!entry.2R1.unit.name single str
+ "2R1"
+!entry.2R1.unit.positions table  dbl x  dbl y  dbl z
+ -1.254000 1.992000 0.357000
+ -0.865000 0.669000 0.122000
+ -1.887000 -0.371000 -0.098000
+ -1.556000 -1.536000 -0.198000
+ 0.431000 0.348000 0.098000
+ 0.856000 -1.043000 -0.299000
+ 1.492000 -1.927000 0.776000
+ 2.253000 -1.342000 -0.283000
+ 1.469000 1.376000 0.467000
+ 2.300000 1.642000 -0.665000
+ -2.254000 2.239000 0.375000
+ 0.033000 -1.143000 -1.022000
+ 1.599000 -1.559000 1.807000
+ 1.327000 -2.943000 1.165000
+ 2.086000 0.993000 1.293000
+ 0.970000 2.304000 0.781000
+ 3.196000 1.929000 -0.357000
+!entry.2R1.unit.residueconnect table  int c1x  int c2x  int c3x  int c4x  int c5x  int c6x
+ 0 0 0 0 0 0
+!entry.2R1.unit.residues table  str name  int seq  int childseq  int startatomx  str restype  int imagingx
+ "2R1" 1 30 1 "?" 0
+!entry.2R1.unit.residuesPdbSequenceNumber array int
+ 0
+!entry.2R1.unit.solventcap array dbl
+ -1.000000
+ 0.0
+ 0.0
+ 0.0
+ 0.0
+!entry.2R1.unit.velocities table  dbl x  dbl y  dbl z
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
+ 0.0 0.0 0.0
