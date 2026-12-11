@@ -69,7 +69,6 @@ def taxonomy(archive: Path, src: Path):
 # --------------------------------------------------------------------------- extraction
 def stream_extract(archive: Path, code: str, dest: Path, shared: Path):
     """Pull only the members we need out of the archive; stop reading once everything is seen."""
-    wanted_params = {f"{FINAL}/{code}.{e}" for e in PARAM_EXTS}
     got_yaml, got_params, report_files = False, set(), 0
     report_left = final_left = False
     in_report = in_final = False
@@ -92,7 +91,8 @@ def stream_extract(archive: Path, code: str, dest: Path, shared: Path):
                     target = None
                     if rel == "drFrankenstein.yaml":
                         target, got_yaml = dest / "drFrankenstein.yaml", True
-                    elif rel in wanted_params:
+                    elif now_final and rel.count("/") == 1 and rel.rsplit(".", 1)[-1] in PARAM_EXTS:
+                        # usually <CODE>.ext, but 5-char codes use the 3-char residue name (A1H45 -> A1H.*)
                         target = dest / "params" / Path(rel).name
                         got_params.add(rel)
                     elif now_report:
@@ -108,7 +108,7 @@ def stream_extract(archive: Path, code: str, dest: Path, shared: Path):
                         with tar.extractfile(m) as fh, open(target, "wb") as out:
                             shutil.copyfileobj(fh, out)
 
-                if got_yaml and report_left and (final_left or got_params == wanted_params):
+                if got_yaml and report_left and final_left:
                     break  # everything we need has gone past
     finally:
         proc.kill()
@@ -163,16 +163,19 @@ def metadata(dest: Path, code: str, tax: dict, params: set):
     stitch = rt.get("madeByStitching") or {}
     mol = cfg.get("moleculeInfo") or {}
     fit = stitch.get("finalFitScores") or {}
-    missing = [e for e in PARAM_EXTS if f"{code}.{e}" not in params]
+    have = {p.rsplit(".", 1)[-1] for p in params}
+    missing = [e for e in PARAM_EXTS if e not in have]
+    residue = sorted({p.rsplit(".", 1)[0] for p in params})
     return {
         "id": code,
         **tax,
         "path": f"compounds/{tax['chemistry']}/{tax['backbone']}/{tax['size']}/{code}",
+        "residueName": residue[0] if len(residue) == 1 else (residue or None),
         "status": "complete" if not missing else "incomplete",
         "missing": missing,
         "charge": mol.get("charge"),
         "multiplicity": mol.get("multiplicity"),
-        "nAtoms": mol2_counts(dest / "params" / f"{code}.mol2") if "mol2" not in missing else None,
+        "nAtoms": mol2_counts(next((dest / "params").glob("*.mol2"))) if "mol2" not in missing else None,
         "forceField": (cfg.get("parameterFittingInfo") or {}).get("forceField"),
         "chargeProtocol": (cfg.get("chargeFittingInfo") or {}).get("chargeFittingProtocol"),
         "nConformers": (rt.get("madeByConformers") or {}).get("nConformersGenerated"),
