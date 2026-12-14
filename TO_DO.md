@@ -13,6 +13,14 @@
     [] Photophysical properties / absorption maxima (if any)
     [] Publications that used this ncAA (max 10, prioritise high citations + emphasis on the ncAA)
 
+    [] pKa
+    [] Skeleton class (alpha, beta, gamma, other?)
+    [] empirical formula/elemental composition
+    [] mass
+    [] keyword annotation (PTM, fluorophore, redox, coordinating etc)
+    [] CAS number of the parent amino acid
+    [] Whether or not it is based on a canonical AA +/- some leaving atoms
+
 To get all of this data, do not calculate anything yourself, get CCD codes from /home/eugene/FrankenSite/.FrankenParam_Dataset_Inputs and use websearches to get data. 
 Use https://mondet.tuebingen.mpg.de/ and https://www.rcsb.org/ 
 

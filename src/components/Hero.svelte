@@ -1,7 +1,7 @@
 <script>
   let { items } = $props();
   const nComplete = $derived(items.filter((i) => i.variants.some((v) => v.status === "complete")).length);
-  const nSets = $derived(items.reduce((n, i) => n + i.variants.filter((v) => v.status !== "pending").length, 0));
+  const nReady = $derived(items.filter((i) => i.variants.some((v) => v.status !== "pending")).length);
   const nGroups = $derived(new Set(items.flatMap((i) => i.groups)).size);
 </script>
 
@@ -22,8 +22,8 @@
       <button class="primary" onclick={() => document.getElementById("browse")?.scrollIntoView({ behavior: "smooth" })}>Browse the dataset ↓</button>
     </div>
     <dl class="stats">
-      <div><dt>ncAAs</dt><dd>{items.length.toLocaleString()}</dd></div>
-      <div><dt>parameter sets</dt><dd>{nSets.toLocaleString()}</dd></div>
+      <div><dt>ncAAs parameterised</dt><dd>{nReady.toLocaleString()}</dd></div>
+      <div><dt>in progress</dt><dd>{(items.length - nReady).toLocaleString()}</dd></div>
       <div><dt>complete</dt><dd>{nComplete.toLocaleString()}</dd></div>
       <div><dt>functional groups</dt><dd>{nGroups}</dd></div>
     </dl>

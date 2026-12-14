@@ -169,12 +169,16 @@ def input_codes():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    g = ap.add_mutually_exclusive_group(required=True)
+    # --all: every code in the input folder; --codes-from: codes with collected runs. Both may be given.
+    g = ap
     g.add_argument("--codes-from", type=Path, help="index.json written by collect.py")
     g.add_argument("--all", action="store_true")
     a = ap.parse_args()
 
-    codes = input_codes() if a.all else sorted({d["id"] for d in json.loads(a.codes_from.read_text())})
+    if not (a.all or a.codes_from):
+        ap.error("give --all and/or --codes-from")
+    codes = sorted((set(input_codes()) if a.all else set())
+                   | ({d["id"] for d in json.loads(a.codes_from.read_text())} if a.codes_from else set()))
     print(f"{len(codes)} codes")
 
     print("MONDE*T catalogue")

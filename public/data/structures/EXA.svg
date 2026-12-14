@@ -1,0 +1,483 @@
+<svg version='1.1' baseProfile='full'
+              xmlns='http://www.w3.org/2000/svg'
+                      xmlns:rdkit='http://www.rdkit.org/xml'
+                      xmlns:xlink='http://www.w3.org/1999/xlink'
+                  xml:space='preserve'
+width='154px' height='158px' viewBox='0 0 154 158'>
+<!-- END OF HEADER -->
+<path class='bond-0 atom-28 atom-26' d='M 89.3,22.2 L 80.6,27.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-0 atom-28 atom-26' d='M 88.0,20.0 L 79.4,25.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-1 atom-29 atom-26' d='M 72.6,21.1 L 80.6,25.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-2 atom-26 atom-25' d='M 80.6,25.7 L 80.7,39.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-3 atom-25 atom-27' d='M 80.7,39.9 L 92.9,47.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-25 atom-24' d='M 80.7,39.9 L 72.6,44.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-4 atom-25 atom-24' d='M 81.9,42.1 L 73.8,46.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-19 atom-18' d='M 32.9,16.8 L 32.9,20.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-5 atom-19 atom-18' d='M 30.3,16.8 L 30.3,20.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-6 atom-24 atom-7' d='M 68.4,52.0 L 68.5,61.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-7 atom-7 atom-6' d='M 68.5,61.2 L 76.8,64.5 L 75.5,66.7 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.3px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='bond-8 atom-7 atom-8' d='M 68.5,61.2 L 56.2,68.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-9 atom-18 atom-20' d='M 27.6,25.9 L 21.7,25.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-10 atom-18 atom-21' d='M 35.6,25.8 L 41.5,25.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-11 atom-18 atom-17' d='M 31.6,30.8 L 31.6,35.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-12 atom-5 atom-6' d='M 80.8,82.4 L 80.7,73.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-13 atom-5 atom-4' d='M 80.8,82.4 L 93.0,89.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-14 atom-16 atom-17' d='M 43.9,47.1 L 35.9,42.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-15 atom-16 atom-13' d='M 43.9,47.1 L 43.9,61.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-16 atom-8 atom-13' d='M 56.2,68.3 L 43.9,61.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-16 atom-8 atom-13' d='M 53.7,69.7 L 43.9,64.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-17 atom-8 atom-9' d='M 56.2,68.3 L 56.2,82.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-18 atom-3 atom-4' d='M 93.1,103.6 L 93.0,89.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-19 atom-3 atom-2' d='M 93.1,103.6 L 106.5,111.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-20 atom-13 atom-14' d='M 43.9,61.2 L 31.7,68.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-21 atom-10 atom-9' d='M 64.2,87.0 L 56.2,82.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-22 atom-9 atom-11' d='M 56.2,82.4 L 44.0,89.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-22 atom-9 atom-11' d='M 53.7,81.0 L 44.0,86.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-23 atom-23 atom-22' d='M 116.4,141.0 L 116.4,131.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-23 atom-23 atom-22' d='M 118.9,141.0 L 118.9,131.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-24 atom-1 atom-2' d='M 105.4,124.8 L 104.0,109.9 L 106.5,111.3 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.3px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='bond-25 atom-1 atom-0' d='M 105.4,124.8 L 97.2,129.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-26 atom-1 atom-22' d='M 105.4,124.8 L 117.6,131.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-27 atom-14 atom-15' d='M 31.7,68.3 L 31.7,77.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-27 atom-14 atom-15' d='M 34.2,69.8 L 34.2,77.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-28 atom-11 atom-15' d='M 44.0,89.5 L 35.8,84.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-29 atom-11 atom-12' d='M 44.0,89.5 L 44.0,103.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-30 atom-0 atom-30' d='M 89.0,129.5 L 80.8,124.8' style='fill:none;fill-rule:evenodd;stroke:#b0b0b0;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-31 atom-30 atom-31' d='M 82.1,125.6 L 82.1,115.8' style='fill:none;fill-rule:evenodd;stroke:#b0b0b0;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-31 atom-30 atom-31' d='M 79.6,125.6 L 79.5,115.8' style='fill:none;fill-rule:evenodd;stroke:#b0b0b0;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-32 atom-30 atom-32' d='M 80.8,124.8 L 68.6,131.9' style='fill:none;fill-rule:evenodd;stroke:#b0b0b0;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-33 atom-22 atom-33' d='M 117.6,131.9 L 125.7,127.2' style='fill:none;fill-rule:evenodd;stroke:#b0b0b0;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='bond-34 atom-33 atom-34' d='M 134.0,127.1 L 142.2,131.8' style='fill:none;fill-rule:evenodd;stroke:#b0b0b0;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path d='M 105.0,125.0 L 105.4,124.8 L 106.0,125.2' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 93.1,102.9 L 93.1,103.6 L 93.7,104.0' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 92.4,89.1 L 93.0,89.4 L 93.0,90.1' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 80.8,81.9 L 80.8,82.4 L 81.4,82.7' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 68.5,60.7 L 68.5,61.2 L 67.8,61.5' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 32.3,68.0 L 31.7,68.3 L 31.7,68.8' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 43.5,46.8 L 43.9,47.1 L 43.9,47.8' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 117.0,131.5 L 117.6,131.9 L 118.0,131.6' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 80.2,25.5 L 80.6,25.7 L 80.6,26.5' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path d='M 81.2,125.1 L 80.8,124.8 L 80.2,125.2' style='fill:none;stroke:#000000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
+<path class='atom-30' d='M72.1388,138.069 C72.69,137.75 72.2956,137.069 71.7444,137.389 C71.1932,137.708 70.7988,137.028 71.3501,136.708 C71.9013,136.389 71.5069,135.708 70.9557,136.028 C70.4045,136.347 70.0101,135.667 70.5613,135.347 C71.1125,135.028 70.7182,134.347 70.167,134.667 C69.6158,134.986 69.2214,134.306 69.7726,133.986 C70.3238,133.667 69.9295,132.986 69.3782,133.306 C68.827,133.625 68.4327,132.945 68.9839,132.625 C69.5351,132.306 69.1407,131.625 68.5895,131.945 C68.0383,132.264 67.6439,131.584 68.1952,131.264 C68.7464,130.945 68.352,130.264 67.8008,130.584 C67.2496,130.903 66.8552,130.223 67.4064,129.903 C67.9576,129.584 67.5633,128.903 67.0121,129.223 C66.4609,129.542 66.0665,128.862 66.6177,128.542 C67.1689,128.223 66.7746,127.542 66.2233,127.862 C65.6721,128.181 65.2778,127.501 65.829,127.181 C66.3802,126.862 65.9858,126.181 65.4346,126.501' style='fill:none;stroke:#b0b0b0;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='atom-33' d='M145.682,125.671 C145.13,125.354 144.738,126.036 145.29,126.353 C145.843,126.671 145.451,127.352 144.899,127.035 C144.346,126.718 143.954,127.4 144.507,127.717 C145.059,128.034 144.667,128.716 144.115,128.399 C143.563,128.082 143.171,128.764 143.723,129.081 C144.276,129.398 143.884,130.08 143.331,129.763 C142.779,129.446 142.387,130.128 142.94,130.445 C143.492,130.762 143.1,131.444 142.548,131.127 C141.995,130.81 141.604,131.492 142.156,131.809 C142.708,132.126 142.317,132.808 141.764,132.491 C141.212,132.174 140.82,132.856 141.372,133.173 C141.925,133.49 141.533,134.172 140.981,133.855 C140.428,133.538 140.036,134.22 140.589,134.537 C141.141,134.854 140.749,135.536 140.197,135.219 C139.645,134.902 139.253,135.584 139.805,135.901 C140.358,136.218 139.966,136.9 139.413,136.583 C138.861,136.266 138.469,136.947 139.022,137.265' style='fill:none;stroke:#b0b0b0;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />
+<path class='atom-0' d='M 95.8 135.5
+L 94.9 135.5
+L 91.3 130.0
+L 91.3 135.5
+L 90.4 135.5
+L 90.4 128.3
+L 91.3 128.3
+L 94.9 133.9
+L 94.9 128.3
+L 95.8 128.3
+L 95.8 135.5
+' fill='#000000'/>
+<path class='atom-0' d='M 95.8 143.3
+L 94.9 143.3
+L 94.9 140.0
+L 91.3 140.0
+L 91.3 143.3
+L 90.4 143.3
+L 90.4 136.2
+L 91.3 136.2
+L 91.3 139.2
+L 94.9 139.2
+L 94.9 136.2
+L 95.8 136.2
+L 95.8 143.3
+' fill='#000000'/>
+<path class='atom-6' d='M 83.5 71.8
+L 82.5 71.8
+L 78.9 66.3
+L 78.9 71.8
+L 78.0 71.8
+L 78.0 64.7
+L 78.9 64.7
+L 82.5 70.2
+L 82.5 64.7
+L 83.5 64.7
+L 83.5 71.8
+' fill='#000000'/>
+<path class='atom-6' d='M 90.3 71.8
+L 89.4 71.8
+L 89.4 68.5
+L 85.8 68.5
+L 85.8 71.8
+L 84.8 71.8
+L 84.8 64.7
+L 85.8 64.7
+L 85.8 67.7
+L 89.4 67.7
+L 89.4 64.7
+L 90.3 64.7
+L 90.3 71.8
+' fill='#000000'/>
+<path class='atom-10' d='M 71.4 89.8
+Q 71.4 90.8, 71.0 91.6
+Q 70.7 92.4, 70.0 92.8
+Q 69.4 93.2, 68.5 93.2
+Q 67.7 93.2, 67.0 92.8
+Q 66.4 92.4, 66.0 91.6
+Q 65.7 90.8, 65.6 89.8
+L 65.6 89.3
+Q 65.6 88.3, 66.0 87.5
+Q 66.4 86.7, 67.0 86.3
+Q 67.7 85.9, 68.5 85.9
+Q 69.4 85.9, 70.0 86.3
+Q 70.7 86.7, 71.0 87.5
+Q 71.4 88.3, 71.4 89.3
+L 71.4 89.8
+M 70.4 89.3
+Q 70.4 88.0, 69.9 87.4
+Q 69.4 86.7, 68.5 86.7
+Q 67.6 86.7, 67.1 87.4
+Q 66.6 88.0, 66.6 89.2
+L 66.6 89.8
+Q 66.6 91.0, 67.1 91.7
+Q 67.6 92.4, 68.5 92.4
+Q 69.4 92.4, 69.9 91.7
+Q 70.4 91.1, 70.4 89.8
+L 70.4 89.3
+' fill='#000000'/>
+<path class='atom-10' d='M 78.0 93.1
+L 77.0 93.1
+L 77.0 89.8
+L 73.4 89.8
+L 73.4 93.1
+L 72.5 93.1
+L 72.5 86.0
+L 73.4 86.0
+L 73.4 89.0
+L 77.0 89.0
+L 77.0 86.0
+L 78.0 86.0
+L 78.0 93.1
+' fill='#000000'/>
+<path class='atom-15' d='M 34.4 86.0
+L 33.5 86.0
+L 29.9 80.5
+L 29.9 86.0
+L 29.0 86.0
+L 29.0 78.9
+L 29.9 78.9
+L 33.5 84.4
+L 33.5 78.9
+L 34.4 78.9
+L 34.4 86.0
+' fill='#000000'/>
+<path class='atom-17' d='M 34.5 40.3
+Q 34.5 41.3, 34.1 42.1
+Q 33.8 42.9, 33.1 43.3
+Q 32.5 43.7, 31.6 43.7
+Q 30.8 43.7, 30.1 43.3
+Q 29.5 42.9, 29.1 42.1
+Q 28.8 41.4, 28.8 40.3
+L 28.8 39.8
+Q 28.8 38.8, 29.1 38.0
+Q 29.5 37.2, 30.1 36.8
+Q 30.8 36.4, 31.6 36.4
+Q 32.5 36.4, 33.1 36.8
+Q 33.8 37.2, 34.1 38.0
+Q 34.5 38.8, 34.5 39.8
+L 34.5 40.3
+M 33.6 39.8
+Q 33.6 38.6, 33.0 37.9
+Q 32.5 37.2, 31.6 37.2
+Q 30.7 37.2, 30.2 37.9
+Q 29.7 38.6, 29.7 39.8
+L 29.7 40.3
+Q 29.7 41.5, 30.2 42.2
+Q 30.7 42.9, 31.6 42.9
+Q 32.5 42.9, 33.0 42.2
+Q 33.5 41.6, 33.6 40.3
+L 33.6 39.8
+' fill='#000000'/>
+<path class='atom-18' d='M 30.0 26.6
+L 30.0 29.4
+L 29.0 29.4
+L 29.0 22.3
+L 31.7 22.3
+Q 32.8 22.3, 33.5 22.9
+Q 34.2 23.5, 34.2 24.5
+Q 34.2 25.5, 33.5 26.1
+Q 32.9 26.6, 31.7 26.6
+L 30.0 26.6
+M 30.0 25.9
+L 31.7 25.9
+Q 32.4 25.9, 32.8 25.5
+Q 33.2 25.1, 33.2 24.5
+Q 33.2 23.8, 32.8 23.5
+Q 32.4 23.1, 31.7 23.1
+L 30.0 23.1
+L 30.0 25.9
+' fill='#000000'/>
+<path class='atom-19' d='M 34.4 12.0
+Q 34.4 13.0, 34.1 13.8
+Q 33.7 14.6, 33.1 15.0
+Q 32.4 15.4, 31.6 15.4
+Q 30.7 15.4, 30.1 15.0
+Q 29.4 14.6, 29.1 13.8
+Q 28.7 13.0, 28.7 12.0
+L 28.7 11.5
+Q 28.7 10.5, 29.1 9.7
+Q 29.4 8.9, 30.1 8.5
+Q 30.7 8.1, 31.6 8.1
+Q 32.4 8.1, 33.1 8.5
+Q 33.7 8.9, 34.1 9.7
+Q 34.4 10.5, 34.4 11.5
+L 34.4 12.0
+M 33.5 11.5
+Q 33.5 10.2, 33.0 9.6
+Q 32.5 8.9, 31.6 8.9
+Q 30.7 8.9, 30.2 9.6
+Q 29.7 10.2, 29.6 11.4
+L 29.6 12.0
+Q 29.6 13.2, 30.2 13.9
+Q 30.7 14.6, 31.6 14.6
+Q 32.5 14.6, 33.0 13.9
+Q 33.5 13.3, 33.5 12.0
+L 33.5 11.5
+' fill='#000000'/>
+<path class='atom-20' d='M 13.2 29.5
+L 12.2 29.5
+L 12.2 26.2
+L 8.7 26.2
+L 8.7 29.5
+L 7.7 29.5
+L 7.7 22.4
+L 8.7 22.4
+L 8.7 25.4
+L 12.2 25.4
+L 12.2 22.4
+L 13.2 22.4
+L 13.2 29.5
+' fill='#000000'/>
+<path class='atom-20' d='M 20.3 26.2
+Q 20.3 27.2, 19.9 28.0
+Q 19.6 28.8, 19.0 29.2
+Q 18.3 29.6, 17.4 29.6
+Q 16.6 29.6, 16.0 29.2
+Q 15.3 28.7, 14.9 28.0
+Q 14.6 27.2, 14.6 26.2
+L 14.6 25.7
+Q 14.6 24.7, 14.9 23.9
+Q 15.3 23.1, 15.9 22.7
+Q 16.6 22.3, 17.4 22.3
+Q 18.3 22.3, 18.9 22.7
+Q 19.6 23.1, 19.9 23.9
+Q 20.3 24.7, 20.3 25.7
+L 20.3 26.2
+M 19.4 25.7
+Q 19.4 24.4, 18.9 23.8
+Q 18.4 23.1, 17.4 23.1
+Q 16.5 23.1, 16.0 23.8
+Q 15.5 24.4, 15.5 25.6
+L 15.5 26.2
+Q 15.5 27.4, 16.0 28.1
+Q 16.5 28.8, 17.4 28.8
+Q 18.4 28.8, 18.9 28.1
+Q 19.4 27.5, 19.4 26.2
+L 19.4 25.7
+' fill='#000000'/>
+<path class='atom-21' d='M 48.6 26.1
+Q 48.6 27.1, 48.3 27.9
+Q 47.9 28.7, 47.3 29.1
+Q 46.6 29.5, 45.8 29.5
+Q 44.9 29.5, 44.3 29.1
+Q 43.6 28.7, 43.3 27.9
+Q 42.9 27.2, 42.9 26.2
+L 42.9 25.6
+Q 42.9 24.6, 43.3 23.8
+Q 43.6 23.0, 44.3 22.6
+Q 44.9 22.2, 45.8 22.2
+Q 46.6 22.2, 47.3 22.6
+Q 47.9 23.0, 48.3 23.8
+Q 48.6 24.6, 48.6 25.6
+L 48.6 26.1
+M 47.7 25.6
+Q 47.7 24.4, 47.2 23.7
+Q 46.7 23.0, 45.8 23.0
+Q 44.9 23.0, 44.4 23.7
+Q 43.8 24.4, 43.8 25.6
+L 43.8 26.1
+Q 43.8 27.3, 44.3 28.0
+Q 44.9 28.7, 45.8 28.7
+Q 46.7 28.7, 47.2 28.1
+Q 47.7 27.4, 47.7 26.2
+L 47.7 25.6
+' fill='#000000'/>
+<path class='atom-21' d='M 55.2 29.4
+L 54.3 29.4
+L 54.3 26.1
+L 50.7 26.1
+L 50.7 29.4
+L 49.8 29.4
+L 49.8 22.3
+L 50.7 22.3
+L 50.7 25.4
+L 54.3 25.4
+L 54.3 22.3
+L 55.2 22.3
+L 55.2 29.4
+' fill='#000000'/>
+<path class='atom-23' d='M 120.5 146.3
+Q 120.5 147.3, 120.2 148.1
+Q 119.8 148.9, 119.2 149.3
+Q 118.5 149.7, 117.7 149.7
+Q 116.8 149.7, 116.2 149.3
+Q 115.5 148.9, 115.2 148.1
+Q 114.8 147.4, 114.8 146.4
+L 114.8 145.8
+Q 114.8 144.8, 115.2 144.0
+Q 115.5 143.2, 116.2 142.8
+Q 116.8 142.4, 117.7 142.4
+Q 118.5 142.4, 119.2 142.8
+Q 119.8 143.2, 120.2 144.0
+Q 120.5 144.8, 120.5 145.8
+L 120.5 146.3
+M 119.6 145.8
+Q 119.6 144.6, 119.1 143.9
+Q 118.6 143.2, 117.7 143.2
+Q 116.8 143.2, 116.3 143.9
+Q 115.7 144.6, 115.7 145.8
+L 115.7 146.3
+Q 115.7 147.5, 116.2 148.2
+Q 116.8 148.9, 117.7 148.9
+Q 118.6 148.9, 119.1 148.3
+Q 119.6 147.6, 119.6 146.4
+L 119.6 145.8
+' fill='#000000'/>
+<path class='atom-24' d='M 71.2 50.6
+L 70.2 50.6
+L 66.6 45.1
+L 66.6 50.6
+L 65.7 50.6
+L 65.7 43.5
+L 66.6 43.5
+L 70.2 49.0
+L 70.2 43.5
+L 71.2 43.5
+L 71.2 50.6
+' fill='#000000'/>
+<path class='atom-28' d='M 95.7 18.9
+Q 95.7 20.0, 95.4 20.7
+Q 95.0 21.5, 94.4 21.9
+Q 93.8 22.3, 92.9 22.3
+Q 92.1 22.3, 91.4 21.9
+Q 90.8 21.5, 90.4 20.8
+Q 90.0 20.0, 90.0 19.0
+L 90.0 18.5
+Q 90.0 17.4, 90.4 16.7
+Q 90.7 15.9, 91.4 15.5
+Q 92.0 15.0, 92.9 15.0
+Q 93.7 15.0, 94.4 15.5
+Q 95.0 15.9, 95.4 16.7
+Q 95.7 17.4, 95.7 18.5
+L 95.7 18.9
+M 94.8 18.5
+Q 94.8 17.2, 94.3 16.5
+Q 93.8 15.8, 92.9 15.8
+Q 92.0 15.8, 91.5 16.5
+Q 91.0 17.2, 91.0 18.4
+L 91.0 18.9
+Q 91.0 20.1, 91.5 20.9
+Q 92.0 21.6, 92.9 21.6
+Q 93.8 21.6, 94.3 20.9
+Q 94.8 20.2, 94.8 19.0
+L 94.8 18.5
+' fill='#000000'/>
+<path class='atom-29' d='M 64.1 22.3
+L 63.2 22.3
+L 63.2 19.0
+L 59.6 19.0
+L 59.6 22.3
+L 58.6 22.3
+L 58.6 15.2
+L 59.6 15.2
+L 59.6 18.2
+L 63.2 18.2
+L 63.2 15.2
+L 64.1 15.2
+L 64.1 22.3
+' fill='#000000'/>
+<path class='atom-29' d='M 71.2 19.0
+Q 71.2 20.0, 70.9 20.8
+Q 70.5 21.6, 69.9 22.0
+Q 69.2 22.4, 68.4 22.4
+Q 67.5 22.4, 66.9 22.0
+Q 66.2 21.6, 65.9 20.8
+Q 65.5 20.0, 65.5 19.0
+L 65.5 18.5
+Q 65.5 17.5, 65.9 16.7
+Q 66.2 15.9, 66.9 15.5
+Q 67.5 15.1, 68.4 15.1
+Q 69.2 15.1, 69.9 15.5
+Q 70.5 15.9, 70.9 16.7
+Q 71.2 17.5, 71.2 18.5
+L 71.2 19.0
+M 70.3 18.5
+Q 70.3 17.3, 69.8 16.6
+Q 69.3 15.9, 68.4 15.9
+Q 67.5 15.9, 67.0 16.6
+Q 66.5 17.3, 66.4 18.5
+L 66.4 19.0
+Q 66.4 20.2, 67.0 20.9
+Q 67.5 21.6, 68.4 21.6
+Q 69.3 21.6, 69.8 20.9
+Q 70.3 20.3, 70.3 19.0
+L 70.3 18.5
+' fill='#000000'/>
+<path class='atom-31' d='M 83.7 111.0
+Q 83.7 112.0, 83.3 112.8
+Q 83.0 113.6, 82.3 114.0
+Q 81.7 114.4, 80.8 114.4
+Q 80.0 114.4, 79.3 114.0
+Q 78.7 113.6, 78.3 112.8
+Q 78.0 112.0, 78.0 111.0
+L 78.0 110.5
+Q 78.0 109.5, 78.3 108.7
+Q 78.7 107.9, 79.3 107.5
+Q 80.0 107.1, 80.8 107.1
+Q 81.7 107.1, 82.3 107.5
+Q 83.0 107.9, 83.3 108.7
+Q 83.7 109.5, 83.7 110.5
+L 83.7 111.0
+M 82.7 110.5
+Q 82.7 109.2, 82.2 108.6
+Q 81.7 107.9, 80.8 107.9
+Q 79.9 107.9, 79.4 108.6
+Q 78.9 109.2, 78.9 110.4
+L 78.9 111.0
+Q 78.9 112.2, 79.4 112.9
+Q 79.9 113.6, 80.8 113.6
+Q 81.7 113.6, 82.2 112.9
+Q 82.7 112.3, 82.7 111.0
+L 82.7 110.5
+' fill='#000000'/>
+<path class='atom-33' d='M 132.6 128.3
+L 131.7 128.3
+L 128.1 122.8
+L 128.1 128.3
+L 127.1 128.3
+L 127.1 121.2
+L 128.1 121.2
+L 131.7 126.7
+L 131.7 121.2
+L 132.6 121.2
+L 132.6 128.3
+' fill='#000000'/>
+<path class='atom-33' d='M 132.6 120.5
+L 131.7 120.5
+L 131.7 117.2
+L 128.1 117.2
+L 128.1 120.5
+L 127.1 120.5
+L 127.1 113.4
+L 128.1 113.4
+L 128.1 116.4
+L 131.7 116.4
+L 131.7 113.4
+L 132.6 113.4
+L 132.6 120.5
+' fill='#000000'/>
+</svg>

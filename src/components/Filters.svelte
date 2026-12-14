@@ -2,7 +2,7 @@
   import { facet } from "../lib/data.js";
   import { SORTS } from "../lib/filters.js";
 
-  let { items, filters = $bindable() } = $props();
+  let { items, nPending = 0, filters = $bindable() } = $props();
 
   const atomVals = $derived(items.map((i) => i.heavyAtoms).filter((n) => n != null));
   const lo = $derived(Math.min(...atomVals));
@@ -24,6 +24,7 @@
   const BACKBONE = { alpha_amino_acids: "α-amino acid", non_alpha_amino_acids: "non-α amino acid" };
   const PHOTO = { data: "Measured absorption data", candidate: "Possible chromophore" };
   const photos = $derived(facet(items, (i) => (i.photo === "none" ? [] : [i.photo])));
+
 
   let groupQuery = $state("");
   let allGroups = $state(false);
@@ -120,6 +121,9 @@
   </fieldset>
 
   <label class="block check"><input type="checkbox" bind:checked={filters.complete} /> Only with complete FRCMOD + LIB + MOL2</label>
+  {#if nPending}
+    <label class="block check"><input type="checkbox" bind:checked={filters.pending} /> Include ncAAs still being parameterised <span class="n">{nPending}</span></label>
+  {/if}
 </div>
 
 <style>

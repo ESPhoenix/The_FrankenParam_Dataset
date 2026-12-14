@@ -396,13 +396,17 @@ def load_overrides():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    g = ap.add_mutually_exclusive_group(required=True)
+    # --all: every code in the input folder; --codes-from: codes with collected runs. Both may be given.
+    g = ap
     g.add_argument("--codes-from", type=Path)
     g.add_argument("--all", action="store_true")
     a = ap.parse_args()
 
     variants = input_variants()
-    codes = sorted(variants) if a.all else sorted({d["id"] for d in json.loads(a.codes_from.read_text())})
+    if not (a.all or a.codes_from):
+        ap.error("give --all and/or --codes-from")
+    codes = sorted((set(variants) if a.all else set())
+                   | ({d["id"] for d in json.loads(a.codes_from.read_text())} if a.codes_from else set()))
     mondet = load_mondet()
     overrides = load_overrides()
     review, records = [], []

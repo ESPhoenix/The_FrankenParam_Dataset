@@ -19,6 +19,9 @@
     if (location.hash !== want && !(want === "#/" && location.hash === "")) history.replaceState(null, "", want);
   });
 
+  const ready = $derived(data.items.filter((i) => i.variants.some((v) => v.status !== "pending")));
+  const facetPool = $derived(filters.pending ? data.items : ready);
+
   const ranked = $derived.by(() => {
     const q = filters.q.trim();
     if (!q) return { pool: data.items, scores: null };
@@ -40,7 +43,7 @@
 <main class="wrap" id="browse">
   <div class="layout">
     <aside class="panel side" class:open={filtersOpen}>
-      <Filters items={data.items} bind:filters />
+      <Filters items={facetPool} nPending={data.items.length - ready.length} bind:filters />
     </aside>
     <section>
       <div class="panel bar">
@@ -52,7 +55,7 @@
         </button>
       </div>
       <p class="count muted" aria-live="polite">
-        {results.length.toLocaleString()} of {data.items.length.toLocaleString()} ncAAs
+        {results.length.toLocaleString()} ncAA{results.length === 1 ? "" : "s"}
         {#if activeCount(filters)}· <button class="link" onclick={() => (filters = structuredClone(EMPTY))}>clear all</button>{/if}
       </p>
       {#if results.length === 0}
