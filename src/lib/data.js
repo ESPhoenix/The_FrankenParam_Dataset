@@ -10,12 +10,24 @@ export function loadIndex() {
       return r.json();
     })
     .then((items) => {
+      // Tokens: words split on punctuation (so "N-methyl" finds "methyl") plus whole space-separated
+      // chunks (so CAS numbers like 407-41-0 and formulas like C9H11NO3 match as typed).
+      const tokenize = (s) => {
+        const chunks = String(s).split(/[\s,;]+/).filter(Boolean);
+        return [...new Set([...chunks, ...chunks.flatMap((c) => c.split(/[^\p{L}\p{N}]+/u))])].filter(Boolean);
+      };
       const search = new MiniSearch({
         idField: "id",
-        fields: ["id", "name", "synonyms"],
+        fields: ["id", "name", "synonyms", "cas", "formula"],
         storeFields: [],
-        extractField: (doc, f) => (f === "synonyms" ? doc.synonyms.join(" ") : doc[f]),
-        searchOptions: { boost: { id: 3, name: 2 }, prefix: true, fuzzy: 0.2 },
+        tokenize,
+        extractField: (doc, f) =>
+          f === "synonyms" || f === "cas" ? (doc[f] || []).join(" ") : f === "formula" ? (doc.formula || "").replace(/\s+/g, "") : doc[f],
+        // A query that looks like a CAS number is matched whole, not as "407", "41", "0".
+        searchOptions: {
+          boost: { id: 3, name: 2, cas: 3 }, prefix: true, fuzzy: (t) => (/\d/.test(t) ? 0 : 0.2),
+          tokenize: (s) => (/^\s*\d{2,7}-\d{2}-\d\s*$/.test(s) ? [s.trim()] : tokenize(s)),
+        },
       });
       search.addAll(items);
       return { items, search };

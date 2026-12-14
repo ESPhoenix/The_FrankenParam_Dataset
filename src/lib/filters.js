@@ -9,12 +9,22 @@ export const EMPTY = {
   origin: [], // ANY of these
   photo: [], // "data" | "candidate"
   backbone: [], // any variant with ANY of these backbones
+  skeleton: [], // ANY of these
+  mass: null, // [min, max] g/mol
+  elements: [], // contains ALL of these (beyond C, H, N, O)
+  parent: [], // ANY of these CCD parent residues ("none" = no parent)
+  keywords: [], // ANY of these
+  buy: [], // ANY of these availability options
+  data: [], // has ALL of: "pka", "synthesis"
+  noCanonical: false, // hide the 20 canonical amino acids
   complete: false, // at least one complete parameter set
   pending: false, // include ncAAs with no finished run yet
   sort: "relevance",
 };
 
-const LISTS = ["groups", "charges", "purpose", "origin", "photo", "backbone"];
+const LISTS = ["groups", "charges", "purpose", "origin", "photo", "backbone", "skeleton", "elements", "parent",
+  "keywords", "buy", "data"];
+const RANGES = ["atoms", "mass"];
 
 export function fromQuery(query) {
   const p = new URLSearchParams(query);
@@ -22,10 +32,12 @@ export function fromQuery(query) {
   f.q = p.get("q") || "";
   for (const k of LISTS) f[k] = p.getAll(k);
   f.charges = f.charges.map(Number);
-  if (p.get("atoms")) {
-    const [a, b] = p.get("atoms").split("-").map(Number);
-    if (Number.isFinite(a) && Number.isFinite(b)) f.atoms = [a, b];
+  for (const k of RANGES) {
+    if (!p.get(k)) continue;
+    const [a, b] = p.get(k).split("-").map(Number);
+    if (Number.isFinite(a) && Number.isFinite(b)) f[k] = [a, b];
   }
+  f.noCanonical = p.get("noCanonical") === "1";
   f.complete = p.get("complete") === "1";
   f.pending = p.get("pending") === "1";
   f.sort = p.get("sort") || "relevance";
@@ -36,7 +48,8 @@ export function toQuery(f) {
   const p = new URLSearchParams();
   if (f.q) p.set("q", f.q);
   for (const k of LISTS) for (const v of f[k]) p.append(k, v);
-  if (f.atoms) p.set("atoms", `${f.atoms[0]}-${f.atoms[1]}`);
+  for (const k of RANGES) if (f[k]) p.set(k, `${f[k][0]}-${f[k][1]}`);
+  if (f.noCanonical) p.set("noCanonical", "1");
   if (f.complete) p.set("complete", "1");
   if (f.pending) p.set("pending", "1");
   if (f.sort !== "relevance") p.set("sort", f.sort);
@@ -44,7 +57,7 @@ export function toQuery(f) {
 }
 
 export function activeCount(f) {
-  return LISTS.reduce((n, k) => n + f[k].length, 0) + (f.atoms ? 1 : 0) + (f.complete ? 1 : 0) + (f.pending ? 1 : 0) + (f.q ? 1 : 0);
+  return LISTS.reduce((n, k) => n + f[k].length, 0) + RANGES.filter((k) => f[k]).length + (f.noCanonical ? 1 : 0) + (f.complete ? 1 : 0) + (f.pending ? 1 : 0) + (f.q ? 1 : 0);
 }
 
 export function matches(it, f) {
@@ -56,6 +69,14 @@ export function matches(it, f) {
   if (f.photo.length && !f.photo.includes(it.photo)) return false;
   if (f.backbone.length && !it.variants.some((v) => f.backbone.includes(v.backbone))) return false;
   if (f.complete && !it.variants.some((v) => v.status === "complete")) return false;
+  if (f.mass && (it.mass == null || it.mass < f.mass[0] || it.mass > f.mass[1])) return false;
+  if (f.skeleton.length && !f.skeleton.includes(it.skeleton)) return false;
+  if (f.elements.length && !f.elements.every((e) => it.elements.includes(e))) return false;
+  if (f.parent.length && !(it.parent.length ? it.parent : ["none"]).some((p) => f.parent.includes(p))) return false;
+  if (f.keywords.length && !it.keywords.some((k) => f.keywords.includes(k))) return false;
+  if (f.buy.length && !it.buy.some((b) => f.buy.includes(b))) return false;
+  if (f.data.length && !f.data.every((d) => it[d])) return false;
+  if (f.noCanonical && it.canonical) return false;
   if (!f.pending && it.variants.every((v) => v.status === "pending")) return false;
   return true;
 }
@@ -66,6 +87,8 @@ export const SORTS = {
   name: "Name",
   atomsAsc: "Fewest atoms",
   atomsDesc: "Most atoms",
+  massAsc: "Lightest",
+  massDesc: "Heaviest",
   structures: "Most PDB structures",
 };
 
@@ -76,6 +99,8 @@ export function sortItems(items, sort, scores) {
     name: (a, b) => a.name.localeCompare(b.name),
     atomsAsc: (a, b) => (a.heavyAtoms ?? 1e9) - (b.heavyAtoms ?? 1e9),
     atomsDesc: (a, b) => (b.heavyAtoms ?? -1) - (a.heavyAtoms ?? -1),
+    massAsc: (a, b) => (a.mass ?? 1e9) - (b.mass ?? 1e9),
+    massDesc: (a, b) => (b.mass ?? -1) - (a.mass ?? -1),
     structures: (a, b) => (b.nStructures ?? 0) - (a.nStructures ?? 0),
     relevance: scores ? (a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) : (a, b) => a.id.localeCompare(b.id),
   };

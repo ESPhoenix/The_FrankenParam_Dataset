@@ -17,6 +17,28 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public" / "data"
 BACKBONE_LABEL = {"alpha_amino_acids": "α-amino acid", "non_alpha_amino_acids": "non-α"}
+ALPHA = {"α-L", "α-D", "α, glycine-like"}
+
+
+def ccd_alpha(ccd_type):
+    t = (ccd_type or "").lower()
+    if t.startswith("l-peptide") and "beta" not in t and "gamma" not in t:
+        return "α-L"
+    if t.startswith("d-peptide") and "beta" not in t and "gamma" not in t:
+        return "α-D"
+    return "α, glycine-like" if t == "peptide linking" else None
+
+
+def skeleton_for(m, backbones):
+    """Chemical skeleton class. MONDE*T's class first, CCD type second. MONDE*T's beta/gamma is only
+    trusted when the ncAA also has a non-alpha drFrankenstein run: it labels e.g. gamma-carboxy-Glu
+    (an alpha-amino acid) and iso-linked Asp/Glu by name or PDB linkage, which the alpha runs contradict."""
+    s = m.get("skeleton")
+    if s in ("β", "γ"):
+        return s if "non_alpha_amino_acids" in backbones else (ccd_alpha(m.get("ccdType")) or "α, unspecified")
+    if s:
+        return s
+    return ccd_alpha(m.get("ccdType")) or "Other / unspecified"
 
 
 def main():
@@ -78,6 +100,18 @@ def main():
             "photo": "data" if m["photophysics"] else ("candidate" if m["photophysicsCandidate"] else "none"),
             "chemistry": m["chemistry"],
             "nStructures": m["nStructures"],
+            "skeleton": skeleton_for(m, {v["backbone"] for v in variants}),
+            "mass": m["formulaWeight"],
+            "elements": [e for e in m["elements"] if e not in ("C", "H", "N", "O")],
+            "parent": m["parent"],
+            "canonical": m["canonical"],
+            "keywords": [k["keyword"] for k in m["keywords"]],
+            "cas": (m["pubchem"] or {}).get("cas", [])[:3],
+            "buy": sorted(([ "Free amino acid"] if (m["pubchem"] or {}).get("nVendors") else [])
+                          + [f"{g}-protected" for g, v in ((m["pubchem"] or {}).get("protected") or {}).items()
+                             if v.get("nVendors")]),
+            "pka": bool(m["pkaMeasured"]),
+            "synthesis": bool((m["pubchem"] or {}).get("synthesis")),
             "structure": has_svg,
             "variants": variants,
         })
@@ -86,7 +120,8 @@ def main():
                                     "inchikey", "modifications", "functionalGroups", "purpose", "origin",
                                     "originReason", "mondetClass", "nStructures", "descriptions", "organisms",
                                     "aaRS", "publications", "nPapers", "photophysics", "photophysicsCandidate",
-                                    "sources", "ccdValid", "stereoVerified")}
+                                    "sources", "ccdValid", "stereoVerified", "skeleton", "skeletonSource",
+                                    "canonical", "elements", "keywords", "pubchem", "pkaMeasured")}
         # Run statistics go in the detail file so the page never has to fetch from the data bucket.
         RUN_KEYS = ("chargeProtocol", "multiplicity", "nAtoms", "nConformers", "nRotatableBonds",
                     "nTorsionsFitted", "nTorsionsConverged", "wallHours", "forceField")

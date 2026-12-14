@@ -40,9 +40,11 @@
 
   <div class="meta">
     <span class="chip yellow">{item.heavyAtoms ?? "?"} heavy atoms</span>
-    <span class="chip">{item.origin}</span>
-    {#each item.groups.slice(0, 4) as g}<span class="chip">{g}</span>{/each}
-    {#if item.groups.length > 4}<span class="chip muted">+{item.groups.length - 4}</span>{/if}
+    <span class="chip">{item.skeleton}</span>
+    {#each item.keywords.slice(0, 2) as k}<span class="chip green">{k}</span>{/each}
+    {#each item.groups.slice(0, 3) as g}<span class="chip">{g}</span>{/each}
+    {#if item.groups.length > 3}<span class="chip muted">+{item.groups.length - 3}</span>{/if}
+    {#if item.buy.length}<span class="chip buy" title={item.buy.join(", ")}>Purchasable</span>{/if}
   </div>
 
   <div class="tabs" role="tablist" aria-label="Parameter sets">
@@ -92,6 +94,7 @@
   .structure img { max-width: 100%; max-height: 100%; object-fit: contain; padding: 0.4rem; }
   .nostruct { color: #777; }
   .meta { min-height: 1.6em; }
+  .chip.buy { border-color: #6cf; color: #6cf; }
   .tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid var(--green); }
   .tabs button { border: none; border-radius: 4px 4px 0 0; background: #1d1d1d; color: #ccc; padding: 0.3em 0.8em; font-size: 0.88em; }
   .tabs button.active { background: var(--green); color: #000; }

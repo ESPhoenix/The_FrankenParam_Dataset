@@ -34,6 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "build_data" / "cache"
 INPUTS = ROOT / ".FrankenParam_Dataset_Inputs"
 OVERRIDES = ROOT / "data_curation"
+UA = {"User-Agent": "FrankenParam-Dataset-site/0.1 (academic, non-commercial)"}
 csv.field_size_limit(sys.maxsize)
 
 
@@ -262,6 +263,136 @@ def publications(code, pdb_ids, names, synth_rows, limit=10):
 
 
 # --------------------------------------------------------------------------- main
+# --------------------------------------------------------------------------- skeleton, keywords, PubChem
+CANONICAL = {"ALA", "ARG", "ASN", "ASP", "CYS", "GLN", "GLU", "GLY", "HIS", "ILE", "LEU", "LYS", "MET",
+             "PHE", "PRO", "SER", "THR", "TRP", "TYR", "VAL"}
+
+# curated labels only: MONDE*T's class first (it distinguishes beta/gamma), then the CCD chem_comp.type
+MONDET_SKELETON = {"L-amino acid": "α-L", "D-amino acid": "α-D", "GLY": "α, glycine-like",
+                   "β-amino acid": "β", "γ-amino acid": "γ", "chromophore": "Cyclised chromophore", "caps": "Cap"}
+
+
+def skeleton(mondet_class, ccd_type):
+    if mondet_class in MONDET_SKELETON:
+        return MONDET_SKELETON[mondet_class], f"MONDE*T class '{mondet_class}'"
+    t = (ccd_type or "").lower()
+    if "beta" in t:
+        return "β", f"CCD type '{ccd_type}'"
+    if "gamma" in t:
+        return "γ", f"CCD type '{ccd_type}'"
+    if t.startswith("l-peptide"):
+        return "α-L", f"CCD type '{ccd_type}'"
+    if t.startswith("d-peptide"):
+        return "α-D", f"CCD type '{ccd_type}'"
+    if t == "peptide linking":
+        return "α, glycine-like", f"CCD type '{ccd_type}'"
+    return None, None  # filled from the drFrankenstein backbone type in build_site_index.py
+
+
+# keyword -> rules; each rule is (kind, pattern). kinds: group (functional group name), purpose (tag),
+# app (iNClusive application text, regex), desc (MONDE*T/PDB description, regex), element
+KEYWORD_RULES = {
+    "Post-translational modification": [("purpose", "Post-translational modification"),
+                                        ("app", r"post-?translational")],
+    "Fluorophore / chromophore": [("purpose", "Chromophore / fluorescent protein"),
+                                  ("app", r"fluoresc|fluorophore|fluorecent")],
+    "Bioorthogonal handle": [("group", "Azide"), ("group", "Alkyne"),
+                             ("app", r"click|bioorthogonal|cycloaddition|ligation|tetrazine")],
+    "Photo-crosslinker": [("group", "Diazirine"), ("app", r"photo[- ]?cross")],
+    "Crosslinker": [("app", r"(?<!photo-)(?<!photo )crosslink|cross link|stapl|macrocycli")],
+    "Photocage / photoswitch": [("group", "Azo"), ("app", r"photo-?cag|photoswitch|photocontrol")],
+    "Redox-active": [("group", "Thiol"), ("group", "Disulfide"), ("group", "Selenium"),
+                     ("app", r"redox|oxidation")],
+    "Metal-binding": [("app", r"metal|chelat"), ("desc", r"metal[- ]binding|chelat")],
+    "NMR probe": [("app", r"NMR")],
+    "Fluorinated (¹⁹F NMR)": [("group", "Fluoro"), ("group", "Trifluoromethyl")],
+    "Heavy atom (Br, I, Se, metal)": [("element", "Br"), ("element", "I"), ("element", "Se"),
+                                     ("group", "Metal / metalloid")],
+    "Phosphorylated": [("group", "Phosphate / phosphonate")],
+    "Reactive electrophile": [("group", "Epoxide"), ("group", "Aldehyde"), ("group", "Isothiocyanate / thiourea"),
+                              ("group", "Boronic acid / ester")],
+}
+
+
+def keywords(rec, apps):
+    """[{keyword, because}] from documented rules over data already in the record."""
+    groups = set(rec.get("functionalGroups") or [])
+    out = []
+    for kw, rules in KEYWORD_RULES.items():
+        why = []
+        for kind, pat in rules:
+            if kind == "group" and pat in groups:
+                why.append(f"functional group: {pat}")
+            elif kind == "purpose" and pat in rec["purpose"]:
+                why.append(f"use: {pat}")
+            elif kind == "element" and pat in rec["elements"]:
+                why.append(f"contains {pat}")
+            elif kind == "app":
+                hit = next((a for a in apps if re.search(pat, a, re.I)), None)
+                if hit:
+                    why.append(f"iNClusive application: {hit[:80]}")
+            elif kind == "desc":
+                hit = next((d for d in rec["descriptions"] if re.search(pat, d, re.I)), None)
+                if hit:
+                    why.append(f"PDB description: {hit[:80]}")
+        if why:
+            out.append({"keyword": kw, "because": sorted(set(why))})
+    return out
+
+
+def pubchem_summary(code):
+    p = load_json(CACHE / "pubchem" / f"{code}.json")
+    if not p or not p.get("cid") and not any(v.get("cid") for v in p.get("protected", {}).values()):
+        return None
+    vend = p.get("vendors") or []
+    return {
+        "cid": p.get("cid"),
+        "title": p.get("title"),
+        "cas": p.get("cas") or [],
+        "synthesis": [s["text"] for s in p.get("synthesis") or []][:5],
+        "nVendors": len(vend),
+        "vendors": vend[:12],
+        "protected": {g: {"cid": v["cid"], "title": v.get("title"), "nVendors": len(v.get("vendors") or []),
+                          "vendors": (v.get("vendors") or [])[:8]}
+                      for g, v in (p.get("protected") or {}).items() if v.get("cid")},
+    }
+
+
+_IUPAC = None
+
+
+def iupac_pka(inchikey):
+    """Measured aqueous pKa values from the IUPAC Digitized pKa Dataset (CC BY-NC 4.0), exact InChIKey match."""
+    global _IUPAC
+    if _IUPAC is None:
+        from rdkit import Chem, RDLogger
+        RDLogger.DisableLog("rdApp.*")
+        d = CACHE / "iupac_pka"
+        d.mkdir(parents=True, exist_ok=True)
+        for name in ("iupac_high-confidence_v2_4.csv", "reference_code_translation.csv"):
+            if not (d / name).exists():  # IUPAC/Dissociation-Constants on GitHub (CC BY-NC 4.0)
+                import requests
+                r = requests.get(f"https://raw.githubusercontent.com/IUPAC/Dissociation-Constants/main/{name}",
+                                 headers=UA, timeout=120)
+                r.raise_for_status()
+                (d / name).write_bytes(r.content)
+        refs = {}  # reference code -> {perrin_source, perrin_supp_source, serjeant_source}
+        if (d / "reference_code_translation.csv").exists():
+            for r in csv.DictReader((d / "reference_code_translation.csv").open()):
+                refs[r["code"]] = r
+        _IUPAC = defaultdict(list)
+        f = d / "iupac_high-confidence_v2_4.csv"
+        if f.exists():
+            for r in csv.DictReader(f.open()):
+                k = Chem.InchiToInchiKey(r["InChI"]) if r["InChI"] else None
+                if k:
+                    ref = refs.get(r["ref"], {}).get(f"{r['source']}_source") or r["ref"]
+                    _IUPAC[k].append({"type": r["pka_type"], "value": r["pka_value"], "T": r["T"],
+                                      "method": r["method"], "assessment": r["assessment"], "ref": ref})
+    return _IUPAC.get(inchikey, [])
+
+
+
 def build_record(code, variants, mondet, overrides, review):
     main, classes, synth = mondet
     chem = load_json(CACHE / "rcsb_chemcomp" / f"{code}.json")
@@ -359,6 +490,21 @@ def build_record(code, variants, mondet, overrides, review):
     rec["photophysicsCandidate"] = bool(mclass == "chromophore" or "Chromophore / fluorescent protein" in rec["purpose"]
                                         or re.search(r"fluoresc|photo|crosslink|caged|light", apps))
     rec["photophysics"] = overrides.get("photophysics", {}).get(code)  # curated values only
+
+    # --- skeleton, composition, parent, keywords
+    rec["parent"] = sorted({p.upper() for p in rec["parent"]})
+    rec["canonical"] = code in CANONICAL
+    rec["skeleton"], rec["skeletonSource"] = skeleton(mclass, rec["ccdType"])
+    rec["elements"] = sorted(set(re.findall(r"[A-Z][a-z]?", rec["formula"] or "")))
+    rec["keywords"] = keywords(rec, [r.get("Application") or "" for r in synth_rows])
+
+    # --- PubChem (exact InChIKey match) and measured pKa (IUPAC)
+    rec["pubchem"] = pubchem_summary(code)
+    if rec["pubchem"]:
+        rec["sources"].append("PubChem")
+    rec["pkaMeasured"] = iupac_pka(rec["inchikey"]) if rec["inchikey"] else []
+    if rec["pkaMeasured"]:
+        rec["sources"].append("IUPAC pKa")
 
     # --- the drFrankenstein runs for this code (one tab per charge state on the card)
     rec["variants"] = sorted(variants, key=lambda v: (v["backbone"] != "alpha_amino_acids", v["charge"]))

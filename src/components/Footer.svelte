@@ -8,7 +8,10 @@
     <p class="muted">
       Compound data: <a href="https://www.rcsb.org/" target="_blank" rel="noopener">RCSB PDB</a> Chemical Component Dictionary;
       <a href="https://mondet.tuebingen.mpg.de/" target="_blank" rel="noopener">MONDE⋅T</a> (CC BY 4.0) including iNClusive;
-      citation counts from <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>.
+      citation counts from <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>;
+      CAS numbers, vendors and building blocks from <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubChem</a>;
+      measured pKa from the <a href="https://doi.org/10.5281/zenodo.7236452" target="_blank" rel="noopener">IUPAC Digitized pKa Dataset</a>
+      (reproduced by permission of IUPAC, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>).
       Structure drawings made with RDKit from CCD atom and bond tables.
     </p>
   </div>

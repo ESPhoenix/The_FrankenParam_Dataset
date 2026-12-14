@@ -39,7 +39,10 @@
             <dt>Formula</dt><dd>{d.formula}</dd>
             {#if d.formulaWeight}<dt>Mass</dt><dd>{d.formulaWeight.toFixed(2)} g/mol</dd>{/if}
             <dt>Heavy atoms</dt><dd>{d.heavyAtomCount ?? "?"}</dd>
-            {#if d.parent?.length}<dt>Parent</dt><dd>{d.parent.join(", ")}</dd>{/if}
+            {#if item?.skeleton}<dt>Skeleton</dt><dd>{item.skeleton} {#if d.skeletonSource}<span class="muted">({d.skeletonSource})</span>{/if}</dd>{/if}
+            {#if d.parent?.length}<dt>Parent</dt><dd>{d.parent.join(", ")}{d.canonical ? " (canonical amino acid)" : ""}</dd>{/if}
+            {#if d.pubchem?.cas?.length}<dt>CAS</dt><dd>{d.pubchem.cas.join(", ")} <span class="muted">(PubChem)</span></dd>{/if}
+            {#if d.pubchem?.cid}<dt>PubChem</dt><dd><a href={`https://pubchem.ncbi.nlm.nih.gov/compound/${d.pubchem.cid}`} target="_blank" rel="noopener">CID {d.pubchem.cid}</a></dd>{/if}
             {#if d.ccdType}<dt>CCD type</dt><dd>{d.ccdType}</dd>{/if}
             <dt>Origin</dt><dd>{d.origin} <span class="muted">({d.originReason})</span></dd>
             {#if d.mondetClass}<dt>Class</dt><dd>{d.mondetClass}</dd>{/if}
@@ -102,6 +105,68 @@
           </section>
         {/each}
       </div>
+
+      {#if d.keywords?.length}
+        <h2>Keywords</h2>
+        <ul class="kw">
+          {#each d.keywords as k}
+            <li><span class="chip green">{k.keyword}</span> <span class="muted small">{k.because.join("; ")}</span></li>
+          {/each}
+        </ul>
+      {/if}
+
+      {#if d.pubchem && (d.pubchem.nVendors || Object.keys(d.pubchem.protected || {}).length)}
+        <h2>Availability</h2>
+        <p class="muted small">Vendors that list this exact structure (stereo included) in PubChem. Check with the vendor; listings can be out of date.</p>
+        <div class="sets">
+          {#if d.pubchem.nVendors}
+            <section class="set">
+              <h3>Free amino acid · {d.pubchem.nVendors} vendor{d.pubchem.nVendors === 1 ? "" : "s"}</h3>
+              <ul class="vendors">
+                {#each d.pubchem.vendors as v}<li>{#if v.url}<a href={v.url} target="_blank" rel="noopener">{v.name}</a>{:else}{v.name}{/if}</li>{/each}
+              </ul>
+              {#if d.pubchem.nVendors > d.pubchem.vendors.length}
+                <a class="small" href={`https://pubchem.ncbi.nlm.nih.gov/compound/${d.pubchem.cid}#section=Chemical-Vendors`} target="_blank" rel="noopener">All {d.pubchem.nVendors} on PubChem →</a>
+              {/if}
+            </section>
+          {/if}
+          {#each Object.entries(d.pubchem.protected || {}) as [g, p]}
+            <section class="set">
+              <h3>{g}-Nα building block (for SPPS)</h3>
+              <p class="small"><a href={`https://pubchem.ncbi.nlm.nih.gov/compound/${p.cid}`} target="_blank" rel="noopener">{p.title || `CID ${p.cid}`}</a></p>
+              {#if p.nVendors}
+                <ul class="vendors">
+                  {#each p.vendors as v}<li>{#if v.url}<a href={v.url} target="_blank" rel="noopener">{v.name}</a>{:else}{v.name}{/if}</li>{/each}
+                </ul>
+                {#if p.nVendors > p.vendors.length}<a class="small" href={`https://pubchem.ncbi.nlm.nih.gov/compound/${p.cid}#section=Chemical-Vendors`} target="_blank" rel="noopener">All {p.nVendors} on PubChem →</a>{/if}
+              {:else}
+                <p class="muted small">In PubChem, but no vendor listed.</p>
+              {/if}
+            </section>
+          {/each}
+        </div>
+        <p class="muted small">Only Nα protection is looked up; side-chain protected forms (e.g. Fmoc-Lys(Boc)-OH) are not.</p>
+      {/if}
+
+      {#if d.pkaMeasured?.length}
+        <h2>Measured pKa</h2>
+        <p class="muted small">Aqueous values for the free amino acid, so they include the α-amino and α-carboxyl groups as well as the side chain.
+          From the IUPAC Digitized pKa Dataset (reproduced by permission of IUPAC, CC BY-NC 4.0).</p>
+        <table class="pka">
+          <thead><tr><th>Type</th><th>pKa</th><th>T (°C)</th><th>Assessment</th><th>Reference</th></tr></thead>
+          <tbody>
+            {#each d.pkaMeasured as r}
+              <tr><td>{r.type}</td><td>{r.value}</td><td>{r.T}</td><td>{r.assessment}</td><td class="small">{r.ref}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      {/if}
+
+      {#if d.pubchem?.synthesis?.length}
+        <h2>Synthesis</h2>
+        <ul class="small">{#each d.pubchem.synthesis as s}<li>{s}</li>{/each}</ul>
+        <p class="muted small">From PubChem.</p>
+      {/if}
 
       {#if d.publications?.length}
         <h2>Publications using {d.id}</h2>
@@ -167,5 +232,11 @@
   .pubs li { margin-bottom: 0.6em; }
   .pubs .muted { display: block; font-size: 0.85em; }
   .warn { color: #ffb347; }
+  .kw { list-style: none; padding: 0; }
+  .kw li { margin-bottom: 0.3em; }
+  .vendors { columns: 2; font-size: 0.88em; padding-left: 1.1em; margin: 0.4em 0; }
+  .pka { border-collapse: collapse; font-size: 0.9em; width: 100%; }
+  .pka th, .pka td { border-bottom: 1px solid var(--line); padding: 0.3em 0.6em; text-align: left; vertical-align: top; }
+  .pka th { color: var(--yellow); font-weight: normal; }
   @media (max-width: 900px) { .top { grid-template-columns: 1fr; } }
 </style>

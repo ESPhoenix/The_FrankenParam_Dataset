@@ -4,36 +4,50 @@
 
   let { items, nPending = 0, filters = $bindable() } = $props();
 
-  const atomVals = $derived(items.map((i) => i.heavyAtoms).filter((n) => n != null));
-  const lo = $derived(Math.min(...atomVals));
-  const hi = $derived(Math.max(...atomVals));
-  const range = $derived(filters.atoms ?? [lo, hi]);
-
-  function setAtoms(which, value) {
-    const r = [...range];
+  // ---- ranges
+  const bounds = (pick, round) => {
+    const v = items.map(pick).filter((n) => n != null);
+    return v.length ? [round(Math.min(...v), Math.floor), round(Math.max(...v), Math.ceil)] : [0, 0];
+  };
+  const atomB = $derived(bounds((i) => i.heavyAtoms, (x, f) => f(x)));
+  const massB = $derived(bounds((i) => i.mass, (x, f) => f(x / 10) * 10));
+  function setRange(key, b, which, value) {
+    const r = [...(filters[key] ?? b)];
     r[which] = Number(value);
     if (r[0] > r[1]) r[which === 0 ? 1 : 0] = r[which];
-    filters.atoms = r[0] === lo && r[1] === hi ? null : r;
+    filters[key] = r[0] === b[0] && r[1] === b[1] ? null : r;
   }
 
-  const groups = $derived(facet(items, (i) => i.groups));
+  // ---- facets (counts over the ncAAs currently in scope)
   const charges = $derived(facet(items, (i) => i.charges).sort((a, b) => a[0] - b[0]));
+  const groups = $derived(facet(items, (i) => i.groups));
+  const keywords = $derived(facet(items, (i) => i.keywords));
   const purposes = $derived(facet(items, (i) => i.purpose));
+  const skeletons = $derived(facet(items, (i) => [i.skeleton]));
   const origins = $derived(facet(items, (i) => [i.origin]));
-  const backbones = $derived(facet(items, (i) => [...new Set(i.variants.map((v) => v.backbone))]));
-  const BACKBONE = { alpha_amino_acids: "α-amino acid", non_alpha_amino_acids: "non-α amino acid" };
-  const PHOTO = { data: "Measured absorption data", candidate: "Possible chromophore" };
+  const elements = $derived(facet(items, (i) => i.elements));
+  const parents = $derived(facet(items, (i) => (i.parent.length ? i.parent : ["none"])));
+  const buys = $derived(facet(items, (i) => i.buy));
+  const datas = $derived(facet(items, (i) => ["pka", "synthesis"].filter((k) => i[k])));
   const photos = $derived(facet(items, (i) => (i.photo === "none" ? [] : [i.photo])));
+  const backbones = $derived(facet(items, (i) => [...new Set(i.variants.map((v) => v.backbone))]));
 
+  const LABEL = {
+    backbone: { alpha_amino_acids: "α-amino acid run", non_alpha_amino_acids: "non-α run" },
+    photo: { data: "Measured absorption data", candidate: "Possible chromophore" },
+    data: { pka: "Measured pKa (IUPAC)", synthesis: "Synthesis references (PubChem)" },
+    parent: { none: "No parent residue" },
+    buy: { "Free amino acid": "Free amino acid sold", "Fmoc-protected": "Fmoc-Nα building block sold", "Boc-protected": "Boc-Nα building block sold" },
+  };
 
+  let open = $state({ groups: false, parent: false });
   let groupQuery = $state("");
-  let allGroups = $state(false);
   const groupList = $derived.by(() => {
     const q = groupQuery.trim().toLowerCase();
     const g = q ? groups.filter(([n]) => n.toLowerCase().includes(q)) : groups;
-    // Keep selected groups visible even when the list is collapsed.
-    return allGroups || q ? g : g.filter(([n], i) => i < 10 || filters.groups.includes(n));
+    return open.groups || q ? g : g.filter(([n], i) => i < 10 || filters.groups.includes(n));
   });
+  const parentList = $derived(open.parent ? parents : parents.filter(([p], i) => i < 8 || filters.parent.includes(p)));
 
   function toggle(key, value) {
     const list = filters[key];
@@ -41,6 +55,33 @@
   }
   const fmtCharge = (c) => (c > 0 ? `+${c}` : `${c}`);
 </script>
+
+{#snippet checklist(key, entries, label = (v) => LABEL[key]?.[v] ?? v)}
+  <ul>
+    {#each entries as [v, n] (v)}
+      <li><label><input type="checkbox" checked={filters[key].includes(v)} onchange={() => toggle(key, v)} /> {label(v)} <span class="n">{n}</span></label></li>
+    {/each}
+  </ul>
+{/snippet}
+
+{#snippet range(key, b, unit)}
+  {@const r = filters[key] ?? b}
+  <div class="range-label">{r[0]} – {r[1]}{unit}</div>
+  <label class="sr-only" for={`${key}-min`}>Minimum</label>
+  <input id={`${key}-min`} type="range" min={b[0]} max={b[1]} value={r[0]} oninput={(e) => setRange(key, b, 0, e.currentTarget.value)} />
+  <label class="sr-only" for={`${key}-max`}>Maximum</label>
+  <input id={`${key}-max`} type="range" min={b[0]} max={b[1]} value={r[1]} oninput={(e) => setRange(key, b, 1, e.currentTarget.value)} />
+{/snippet}
+
+{#snippet pills(key, entries, label)}
+  <div class="pills">
+    {#each entries as [v, n] (v)}
+      <button class="pill" class:on={filters[key].includes(v)} aria-pressed={filters[key].includes(v)} onclick={() => toggle(key, v)}>
+        {label(v)} <span class="n">{n}</span>
+      </button>
+    {/each}
+  </div>
+{/snippet}
 
 <div class="filters">
   <label class="block">
@@ -50,23 +91,16 @@
     </select>
   </label>
 
-  <fieldset>
-    <legend><h3>Size <span class="muted">(heavy atoms)</span></h3></legend>
-    <div class="range-label">{range[0]} – {range[1]}</div>
-    <label class="sr-only" for="amin">Minimum heavy atoms</label>
-    <input id="amin" type="range" min={lo} max={hi} value={range[0]} oninput={(e) => setAtoms(0, e.currentTarget.value)} />
-    <label class="sr-only" for="amax">Maximum heavy atoms</label>
-    <input id="amax" type="range" min={lo} max={hi} value={range[1]} oninput={(e) => setAtoms(1, e.currentTarget.value)} />
-  </fieldset>
+  <fieldset><legend><h3>Size <span class="muted">(heavy atoms)</span></h3></legend>{@render range("atoms", atomB, "")}</fieldset>
+  <fieldset><legend><h3>Mass <span class="muted">(g/mol, CCD)</span></h3></legend>{@render range("mass", massB, "")}</fieldset>
+
+  <fieldset><legend><h3>Charge</h3></legend>{@render pills("charges", charges, fmtCharge)}</fieldset>
+
+  <fieldset><legend><h3>Skeleton</h3></legend>{@render checklist("skeleton", skeletons)}</fieldset>
 
   <fieldset>
-    <legend><h3>Charge</h3></legend>
-    <div class="pills">
-      {#each charges as [c, n]}
-        <button class="pill" class:on={filters.charges.includes(c)} aria-pressed={filters.charges.includes(c)}
-          onclick={() => toggle("charges", c)}>{fmtCharge(c)} <span class="n">{n}</span></button>
-      {/each}
-    </div>
+    <legend><h3>Keywords <span class="muted">(any)</span></h3></legend>
+    {@render checklist("keywords", keywords)}
   </fieldset>
 
   <fieldset>
@@ -78,47 +112,40 @@
       {/each}
     </ul>
     {#if !groupQuery && groups.length > 10}
-      <button class="small" onclick={() => (allGroups = !allGroups)}>{allGroups ? "Show fewer" : `Show all ${groups.length}`}</button>
+      <button class="small" onclick={() => (open.groups = !open.groups)}>{open.groups ? "Show fewer" : `Show all ${groups.length}`}</button>
     {/if}
   </fieldset>
 
-  <fieldset>
-    <legend><h3>Used for</h3></legend>
-    <ul>
-      {#each purposes as [p, n] (p)}
-        <li><label><input type="checkbox" checked={filters.purpose.includes(p)} onchange={() => toggle("purpose", p)} /> {p} <span class="n">{n}</span></label></li>
-      {/each}
-    </ul>
-  </fieldset>
-
-  <fieldset>
-    <legend><h3>Origin</h3></legend>
-    <ul>
-      {#each origins as [o, n] (o)}
-        <li><label><input type="checkbox" checked={filters.origin.includes(o)} onchange={() => toggle("origin", o)} /> {o} <span class="n">{n}</span></label></li>
-      {/each}
-    </ul>
-  </fieldset>
-
-  {#if photos.length}
-    <fieldset>
-      <legend><h3>Photophysics</h3></legend>
-      <ul>
-        {#each photos as [p, n] (p)}
-          <li><label><input type="checkbox" checked={filters.photo.includes(p)} onchange={() => toggle("photo", p)} /> {PHOTO[p] ?? p} <span class="n">{n}</span></label></li>
-        {/each}
-      </ul>
-    </fieldset>
+  {#if elements.length}
+    <fieldset><legend><h3>Contains element <span class="muted">(all)</span></h3></legend>{@render pills("elements", elements, (e) => e)}</fieldset>
   {/if}
 
+  <fieldset><legend><h3>Used for</h3></legend>{@render checklist("purpose", purposes)}</fieldset>
+
+  <fieldset><legend><h3>Origin</h3></legend>{@render checklist("origin", origins)}</fieldset>
+
   <fieldset>
-    <legend><h3>Backbone</h3></legend>
-    <ul>
-      {#each backbones as [b, n] (b)}
-        <li><label><input type="checkbox" checked={filters.backbone.includes(b)} onchange={() => toggle("backbone", b)} /> {BACKBONE[b] ?? b} <span class="n">{n}</span></label></li>
-      {/each}
-    </ul>
+    <legend><h3>Parent amino acid <span class="muted">(CCD)</span></h3></legend>
+    {@render checklist("parent", parentList)}
+    {#if parents.length > 8}
+      <button class="small" onclick={() => (open.parent = !open.parent)}>{open.parent ? "Show fewer" : `Show all ${parents.length}`}</button>
+    {/if}
+    <label class="check"><input type="checkbox" bind:checked={filters.noCanonical} /> Hide the 20 canonical amino acids</label>
   </fieldset>
+
+  {#if buys.length}
+    <fieldset><legend><h3>Commercially available <span class="muted">(PubChem vendors)</span></h3></legend>{@render checklist("buy", buys)}</fieldset>
+  {/if}
+
+  {#if datas.length}
+    <fieldset><legend><h3>Has data</h3></legend>{@render checklist("data", datas)}</fieldset>
+  {/if}
+
+  {#if photos.length}
+    <fieldset><legend><h3>Photophysics</h3></legend>{@render checklist("photo", photos)}</fieldset>
+  {/if}
+
+  <fieldset><legend><h3>Parameterised as</h3></legend>{@render checklist("backbone", backbones)}</fieldset>
 
   <label class="block check"><input type="checkbox" bind:checked={filters.complete} /> Only with complete FRCMOD + LIB + MOL2</label>
   {#if nPending}
@@ -143,5 +170,5 @@
   .pill.on { background: var(--green); color: #000; border-color: var(--green); }
   .pill.on .n { color: #000; }
   .small { font-size: 0.8em; margin-top: 0.4em; padding: 0.15em 0.6em; }
-  .check { font-size: 0.86em; }
+  .check { font-size: 0.86em; display: flex; gap: 0.4em; align-items: baseline; margin-top: 0.4em; }
 </style>

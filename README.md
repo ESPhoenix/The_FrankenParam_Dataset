@@ -15,16 +15,19 @@ each run's parameterisation report, and download its `FRCMOD`, `LIB` and `MOL2` 
 ## Data pipeline
 
 All metadata comes from the drFrankenstein run files, the RCSB Chemical Component Dictionary (CCD), MONDE⋅T
-(CC BY 4.0) and OpenAlex. Nothing is calculated except the checks below.
+(CC BY 4.0), OpenAlex, PubChem and the IUPAC Digitized pKa Dataset (CC BY-NC 4.0). Nothing is calculated
+except the checks below.
 
 ```bash
 PY=/opt/anaconda3/envs/drMD/bin/python   # needs rdkit, yaml, requests
 # 1. slim copies of every run's 07_final_creation + 08_Parameterisation_Report (resumable)
 $PY scripts/collect.py --src /mnt/scratch/FrankenParam_finished --out ~/FrankenParam_web --jobs 16 --ffmpeg $(which ffmpeg)
 # 2. download CCD, RCSB, MONDE⋅T and OpenAlex data for every input code (cached in build_data/cache)
-$PY scripts/harvest.py --all
-# 3. names, purposes, origin, publications, functional groups -> build_data/metadata.json (+ review.tsv)
-$PY scripts/build_metadata.py --all
+$PY scripts/harvest.py --all --codes-from ~/FrankenParam_web/index.json
+# 3. names, purposes, origin, publications, functional groups, skeleton, keywords -> build_data/metadata.json
+$PY scripts/build_metadata.py --all --codes-from ~/FrankenParam_web/index.json
+# 3b. PubChem (CAS, vendors, Fmoc/Boc building blocks, synthesis refs; exact InChIKey match), then rerun step 3
+$PY scripts/harvest_pubchem.py --jobs 8
 # 4. structure drawings -> public/data/structures/ (+ build_data/draw_review.tsv)
 $PY scripts/draw_structures.py
 # 5. the files the site loads -> public/data/
