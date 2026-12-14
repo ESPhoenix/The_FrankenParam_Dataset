@@ -226,3 +226,7 @@ __marimo__/
 node_modules/
 # leap.log files are part of the downloadable parameter sets
 !public/compounds/**/leap.log
+
+.*
+build_data/
+!.env.example

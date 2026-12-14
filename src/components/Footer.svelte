@@ -1,0 +1,20 @@
+<footer class="wrap">
+  <div class="panel foot">
+    <p>
+      Parameters generated with
+      <a href="https://github.com/wells-wood-research/drFrankenstein" target="_blank" rel="noopener">drFrankenstein</a>
+      by the <a href="https://github.com/wells-wood-research" target="_blank" rel="noopener">Wells Wood group</a>, University of Edinburgh.
+    </p>
+    <p class="muted">
+      Compound data: <a href="https://www.rcsb.org/" target="_blank" rel="noopener">RCSB PDB</a> Chemical Component Dictionary;
+      <a href="https://mondet.tuebingen.mpg.de/" target="_blank" rel="noopener">MONDE⋅T</a> (CC BY 4.0) including iNClusive;
+      citation counts from <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>.
+      Structure drawings made with RDKit from CCD atom and bond tables.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .foot { padding: 1rem 1.5rem; font-size: 0.85em; margin-top: 2rem; }
+  p { margin: 0.4em 0; }
+</style>

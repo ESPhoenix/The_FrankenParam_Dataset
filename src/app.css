@@ -1,0 +1,59 @@
+:root {
+  --green: #00ff00;
+  --yellow: #ffd700;
+  --text: #f0f0f0;
+  --muted: #9a9a9a;
+  --panel: rgba(0, 0, 0, 0.82);
+  --line: #2f2f2f;
+  --radius: 8px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: Consolas, "Courier New", Monaco, Menlo, monospace;
+  background: #1a1a1a;
+  color: var(--text);
+  line-height: 1.45;
+}
+.bg {
+  position: fixed; inset: 0; z-index: -1;
+  background: #111 url("/assets/Lightning.jpg") center top / cover no-repeat;
+  filter: brightness(0.55);
+}
+a { color: var(--green); }
+h1, h2, h3 { color: var(--yellow); font-weight: normal; margin: 0 0 0.5em; }
+button, input, select { font: inherit; color: inherit; }
+button {
+  cursor: pointer; background: #111; border: 1px solid var(--green); color: var(--green);
+  border-radius: 4px; padding: 0.35em 0.8em;
+}
+button:hover:not(:disabled), a.btn:hover { background: var(--green); color: #000; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+a.btn {
+  display: inline-block; text-decoration: none; background: #111; border: 1px solid var(--green);
+  color: var(--green); border-radius: 4px; padding: 0.35em 0.8em;
+}
+a.btn.primary, button.primary { background: var(--green); color: #000; }
+a.btn.primary:hover, button.primary:hover { background: #7cff7c; }
+.panel {
+  background: var(--panel) url("/assets/Gothic_Cobble.jpg") repeat;
+  background-blend-mode: multiply;
+  border-radius: var(--radius);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+}
+.wrap { max-width: 1400px; margin: 0 auto; padding: 1rem; }
+.muted { color: var(--muted); }
+.chip {
+  display: inline-block; font-size: 0.78em; border: 1px solid #555; border-radius: 999px;
+  padding: 0.05em 0.6em; margin: 0 0.25em 0.25em 0; color: #ddd; white-space: nowrap;
+}
+.chip.green { border-color: var(--green); color: var(--green); }
+.chip.yellow { border-color: var(--yellow); color: var(--yellow); }
+input[type="search"], input[type="text"], input[type="email"], textarea, select {
+  background: #0b0b0b; border: 1px solid #444; border-radius: 4px; padding: 0.45em 0.6em; width: 100%;
+}
+input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--green); outline-offset: 1px;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

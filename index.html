@@ -4,21 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The FrankenParam Dataset</title>
-  <link rel="stylesheet" href="/src/style.css" />
+  <meta name="description" content="AMBER parameters for non-canonical amino acids, generated with drFrankenstein." />
 </head>
 <body>
-  <div class="bg"></div>
-  <main class="panel">
-    <h1>The FrankenParam Dataset</h1>
-    <p class="info">
-      Non-canonical amino acid parameters for AMBER, generated with
-      <a href="https://github.com/wells-wood-research/drFrankenstein" target="_blank" rel="noopener">drFrankenstein</a>.
-      Open a compound's parameterisation report, or download its final parameter files.
-    </p>
-    <input id="search" type="search" placeholder="Search by compound code…" autocomplete="off" />
-    <p id="count" class="muted"></p>
-    <div id="list"></div>
-  </main>
+  <div class="bg" aria-hidden="true"></div>
+  <div id="app"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
