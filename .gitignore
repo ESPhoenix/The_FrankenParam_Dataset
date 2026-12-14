@@ -230,3 +230,6 @@ node_modules/
 .*
 build_data/
 !.env.example
+
+# the Python template above ignores lib/; the site needs src/lib
+!src/lib/
