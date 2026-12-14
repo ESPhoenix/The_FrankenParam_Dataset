@@ -25,5 +25,4 @@ npm run dev      # local dev server
 npm run build    # static site in dist/
 ```
 
-Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
-(Enable it under *Settings → Pages → Source: GitHub Actions*.)
+Hosted on Cloudflare Pages (build command `npm run build`, output directory `dist`).
