@@ -12,7 +12,6 @@
     [] Natural/synthetic
     [] Photophysical properties / absorption maxima (if any)
     [] Publications that used this ncAA (max 10, prioritise high citations + emphasis on the ncAA)
-
     [] pKa
     [] Skeleton class (alpha, beta, gamma, other?)
     [] empirical formula/elemental composition
