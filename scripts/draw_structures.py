@@ -124,6 +124,7 @@ def core_key(mol, drop):
         rw.RemoveAtom(i)
     m = rw.GetMol()
     Chem.SanitizeMol(m)
+    m.RemoveAllConformers()  # stereo from explicit tags only; InChI would otherwise re-read it from coordinates
     return Chem.MolToInchiKey(m)
 
 

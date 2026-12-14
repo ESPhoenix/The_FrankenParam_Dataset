@@ -274,7 +274,10 @@ def build_record(code, variants, mondet, overrides, review):
         review.append((code, "no CCD entry"))
     elif not mol.valid:
         review.append((code, "; ".join(mol.problems)))
+    elif not mol.stereo_verified:
+        review.append((code, "stereo not verified, drawn without stereo: " + "; ".join(mol.notes)))
     rec["ccdValid"] = bool(mol and mol.valid)
+    rec["stereoVerified"] = bool(mol and mol.valid and mol.stereo_verified)
 
     # --- RCSB
     cc = (chem or {}).get("chem_comp") or {}

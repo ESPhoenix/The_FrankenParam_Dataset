@@ -1,25 +1,19 @@
 <script>
   import { loadDetail } from "../lib/data.js";
-  import { reportUrl, fileUrl, zipUrl, structureUrl, DATA_URL } from "../lib/config.js";
-  import { countedUrl } from "../lib/api.js";
+  import { reportUrl, fileRel, structureUrl } from "../lib/config.js";
+  import { downloadUrl } from "../lib/api.svelte.js";
   import ReportProblem from "./ReportProblem.svelte";
 
   let { id, item } = $props();
   let d = $state(null);
   let error = $state(null);
-  let runs = $state({}); // path -> meta.json
   let reporting = $state(null);
 
   $effect(() => {
     d = null;
     error = null;
     loadDetail(id).then(
-      (x) => {
-        d = x;
-        for (const v of x.variants.filter((v) => v.path)) {
-          fetch(`${DATA_URL}${v.path}/meta.json`).then((r) => (r.ok ? r.json() : null)).then((m) => m && (runs[v.path] = m)).catch(() => {});
-        }
-      },
+      (x) => (d = x),
       (e) => (error = e.message),
     );
   });
@@ -68,13 +62,14 @@
           {#if item?.structure !== false}<img src={structureUrl(d.id)} alt={`Structure of ${d.name || d.id}`}
             onload={(e) => (e.currentTarget.style.width = `${e.currentTarget.naturalWidth * 2.6}px`)} />{/if}
           <p class="muted small">Grey stubs: neighbouring backbone in a peptide.</p>
+          {#if d.stereoVerified === false}<p class="muted small">Stereo not verified against the CCD, so it is drawn without stereo.</p>{/if}
         </div>
       </div>
 
       <h2>Parameter sets</h2>
       <div class="sets">
         {#each d.variants as v}
-          {@const m = v.path ? runs[v.path] : null}
+          {@const m = v.run}
           <section class="set">
             <h3>{v.backboneLabel} · charge {fmtCharge(v.charge)}</h3>
             {#if v.status === "pending"}
@@ -94,12 +89,12 @@
               {/if}
               <div class="actions">
                 <a class="btn primary" href={reportUrl(v)} target="_blank" rel="noopener">View report</a>
-                <a class="btn" href={countedUrl(zipUrl(v), d.id, v.zip.split("/").pop())} download>Download .zip</a>
+                <a class="btn" href={downloadUrl(v.zip)} download>Download .zip</a>
               </div>
               <ul class="filelist">
                 {#each v.files as f}
-                  {@const size = m?.files?.find((x) => x.name === f)?.bytes}
-                  <li><a href={countedUrl(fileUrl(v, f), d.id, f)} download>{f}</a>{#if size}{" "}<span class="muted">{kb(size)}</span>{/if}</li>
+                  {@const size = m?.fileBytes?.[f]}
+                  <li><a href={downloadUrl(fileRel(v, f))} download>{f}</a>{#if size}{" "}<span class="muted">{kb(size)}</span>{/if}</li>
                 {/each}
               </ul>
             {/if}

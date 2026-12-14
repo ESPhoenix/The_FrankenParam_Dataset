@@ -1,6 +1,5 @@
 <script>
   import { fromQuery, toQuery, matches, sortItems, activeCount, EMPTY } from "../lib/filters.js";
-  import { loadStats } from "../lib/api.js";
   import Filters from "./Filters.svelte";
   import Card from "./Card.svelte";
   import ReportProblem from "./ReportProblem.svelte";
@@ -10,10 +9,8 @@
 
   let filters = $state(fromQuery(query));
   let shown = $state(PAGE);
-  let stats = $state({ votes: {}, downloads: {} });
   let reporting = $state(null); // { item, variant }
   let filtersOpen = $state(false);
-  loadStats().then((s) => (stats = s));
 
   // Keep the URL in step with the filters without adding history entries.
   $effect(() => {
@@ -66,7 +63,7 @@
       {/if}
       <div class="grid">
         {#each visible as item (item.id)}
-          <Card {item} votes={stats.votes[item.id] ?? 0} onreport={(variant) => (reporting = { item, variant })} />
+          <Card {item} onreport={(variant) => (reporting = { item, variant })} />
         {/each}
       </div>
       {#if shown < results.length}

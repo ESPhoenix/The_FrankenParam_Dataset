@@ -1,8 +1,8 @@
 <script>
-  import { reportUrl, fileUrl, zipUrl, structureUrl } from "../lib/config.js";
-  import { apiEnabled, hasVoted, upvote, countedUrl } from "../lib/api.js";
+  import { reportUrl, fileRel, structureUrl } from "../lib/config.js";
+  import { api, hasVoted, upvote, downloadUrl } from "../lib/api.svelte.js";
 
-  let { item, votes = 0, onreport } = $props();
+  let { item, onreport } = $props();
 
   // Prefer a tab with a finished run.
   let tab = $state(Math.max(0, item.variants.findIndex((v) => v.status !== "pending")));
@@ -10,12 +10,10 @@
   const mixedBackbones = $derived(new Set(item.variants.map((x) => x.backbone)).size > 1);
 
   let voted = $state(hasVoted(item.id));
-  let extraVotes = $state(0);
   let voteMsg = $state("");
   async function vote() {
     try {
       await upvote(item.id);
-      if (!voted) extraVotes += 1;
       voted = true;
     } catch (e) {
       voteMsg = e.message;
@@ -63,20 +61,20 @@
       {/if}
       <div class="actions">
         <a class="btn primary" href={reportUrl(v)} target="_blank" rel="noopener">View report</a>
-        <a class="btn" href={countedUrl(zipUrl(v), item.id, v.zip.split("/").pop())} download>Download .zip</a>
+        <a class="btn" href={downloadUrl(v.zip)} download>Download .zip</a>
       </div>
       <div class="files">
         {#each v.files as f}
-          <a href={countedUrl(fileUrl(v, f), item.id, f)} download>{f.split(".").pop().toUpperCase()}</a>
+          <a href={downloadUrl(fileRel(v, f))} download>{f.split(".").pop().toUpperCase()}</a>
         {/each}
       </div>
     {/if}
   </div>
 
   <footer>
-    <button class="ghost" onclick={vote} disabled={voted || !apiEnabled}
-      title={apiEnabled ? "Ask for this ncAA to be re-parameterised at a higher level of theory" : "Voting isn't switched on yet"}>
-      ▲ {voted ? "Upvoted" : "Upvote"}{votes + extraVotes ? ` · ${votes + extraVotes}` : ""}
+    <button class="ghost" onclick={vote} disabled={voted || !api.enabled}
+      title={api.enabled ? "Ask for this ncAA to be re-parameterised at a higher level of theory" : "Voting isn't switched on yet"}>
+      ▲ {voted ? "Upvoted" : "Upvote"}{api.votes[item.id] ? ` · ${api.votes[item.id]}` : ""}
     </button>
     <button class="ghost" onclick={() => onreport?.(v)}>Report a problem</button>
     <a class="details" href={`#/ncaa/${encodeURIComponent(item.id)}`}>Details →</a>

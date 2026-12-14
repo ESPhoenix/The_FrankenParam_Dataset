@@ -81,7 +81,9 @@ class CCDMol:
     leaving: set = field(default_factory=set)  # atom indices that leave on polymerisation
     backbone: set = field(default_factory=set)  # CCD backbone-flagged atom indices
     valid: bool = False
+    stereo_verified: bool = True               # False: connectivity matches the CCD, stereo/protonation doesn't
     problems: list = field(default_factory=list)
+    notes: list = field(default_factory=list)   # differences tolerated in the stereo-unverified tier
     ccd: dict = field(default_factory=dict)    # descriptors / names straight from the CCD
 
 
@@ -98,7 +100,7 @@ def build(code, cif_text):
     out.ccd = {
         "name": _value(items.get("_chem_comp.name")),
         "formula": _value(items.get("_chem_comp.formula")),
-        "formal_charge": int(items.get("_chem_comp.pdbx_formal_charge", 0) or 0),
+        "formal_charge": (lambda v: int(v) if v is not None else None)(_value(items.get("_chem_comp.pdbx_formal_charge"))),
         "type": _value(items.get("_chem_comp.type")),
         "parent": _value(items.get("_chem_comp.mon_nstd_parent_comp_id")),
         "inchikey": next((d["descriptor"] for d in descs if d.get("type") == "InChIKey"), None),
@@ -146,7 +148,7 @@ def build(code, cif_text):
     formula = rdMolDescriptors.CalcMolFormula(mol)
     if _hill(formula) != _hill(out.ccd["formula"] or ""):
         out.problems.append(f"formula mismatch: RDKit {formula} vs CCD {out.ccd['formula']}")
-    if Chem.GetFormalCharge(mol) != out.ccd["formal_charge"]:
+    if out.ccd["formal_charge"] is not None and Chem.GetFormalCharge(mol) != out.ccd["formal_charge"]:
         out.problems.append(f"charge mismatch: RDKit {Chem.GetFormalCharge(mol)} vs CCD {out.ccd['formal_charge']}")
     key = Chem.MolToInchiKey(mol)
     if not out.ccd["inchikey"]:
@@ -156,6 +158,14 @@ def build(code, cif_text):
             out.problems.append(f"stereo/protonation differs from CCD InChIKey ({key} vs {out.ccd['inchikey']})")
         else:
             out.problems.append(f"InChIKey mismatch: RDKit {key} vs CCD {out.ccd['inchikey']}")
+    # Second tier: atoms, bonds, formula and charge agree with the CCD but stereo (or the InChI's
+    # protonation layer) doesn't. Keep the molecule for stereo-independent uses (functional groups,
+    # a drawing) but strip all stereo so nothing downstream shows stereo we couldn't confirm.
+    if out.problems and all(p.startswith("stereo/protonation differs") for p in out.problems):
+        Chem.RemoveStereochemistry(mol)
+        Chem.FindPotentialStereoBonds(mol, cleanIt=True)  # stereogenic C=C become "either" (crossed) bonds
+        out.stereo_verified = False
+        out.notes, out.problems = out.problems, []
     out.valid = not out.problems
     return out
 

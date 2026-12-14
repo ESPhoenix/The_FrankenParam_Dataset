@@ -86,8 +86,17 @@ def main():
                                     "inchikey", "modifications", "functionalGroups", "purpose", "origin",
                                     "originReason", "mondetClass", "nStructures", "descriptions", "organisms",
                                     "aaRS", "publications", "nPapers", "photophysics", "photophysicsCandidate",
-                                    "sources", "ccdValid")}
-        detail["variants"] = variants
+                                    "sources", "ccdValid", "stereoVerified")}
+        # Run statistics go in the detail file so the page never has to fetch from the data bucket.
+        RUN_KEYS = ("chargeProtocol", "multiplicity", "nAtoms", "nConformers", "nRotatableBonds",
+                    "nTorsionsFitted", "nTorsionsConverged", "wallHours", "forceField")
+        by_path = {r["path"]: r for r in code_runs}
+        detail["variants"] = [
+            {**v, "run": ({k: by_path[v["path"]].get(k) for k in RUN_KEYS}
+                          | {"fileBytes": {f["name"]: f["bytes"] for f in by_path[v["path"]]["files"]}})
+             if v["path"] in by_path else None}
+            for v in variants
+        ]
         (PUBLIC / "details" / f"{code}.json").write_text(json.dumps(detail, ensure_ascii=False))
     index.sort(key=lambda r: r["id"])
     (PUBLIC / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))

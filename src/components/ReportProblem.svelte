@@ -1,5 +1,5 @@
 <script>
-  import { apiEnabled, reportProblem } from "../lib/api.js";
+  import { api, reportProblem } from "../lib/api.svelte.js";
 
   let { item, variant, onclose } = $props();
   const KINDS = ["Wrong structure or drawing", "Wrong name or metadata", "Parameter files broken or missing", "Bad fit or unphysical behaviour in simulation", "Other"];
@@ -47,14 +47,14 @@
       <label>Details
         <textarea rows="5" bind:value={message} required placeholder="What did you see, and what did you expect?"></textarea>
       </label>
-      {#if apiEnabled}
+      {#if api.enabled}
         <label>Email <span class="muted">(optional, if you'd like a reply)</span>
           <input type="email" bind:value={email} />
         </label>
       {/if}
       {#if state === "error"}<p class="warn">{error}</p>{/if}
       <div class="row">
-        {#if apiEnabled}
+        {#if api.enabled}
           <button class="primary" type="submit" disabled={state === "sending" || !message.trim()}>{state === "sending" ? "Sending…" : "Send"}</button>
         {:else}
           <a class="btn primary" href={issueUrl} target="_blank" rel="noopener">Open as a GitHub issue</a>
