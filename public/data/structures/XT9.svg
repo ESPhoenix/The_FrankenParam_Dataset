@@ -229,6 +229,6 @@ Q 63.6 26.2, 64.5 26.2
 Q 65.5 26.2, 66.0 25.5
 Q 66.5 24.9, 66.5 23.6
 L 66.5 23.1
-' fill='#000000'/>
+' fill='#b0b0b0'/>
 <path class='atom-2' d='M 51.3,69.7 L 51.3,72.4 L 54.0,72.4 L 54.0,69.7 L 51.3,69.7' style='fill:none;stroke:#FF0000;stroke-width:0.6px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:10;stroke-opacity:1;' />
 </svg>

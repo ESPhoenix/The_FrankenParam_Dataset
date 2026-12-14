@@ -198,6 +198,7 @@ def svg_for(drawn, stub_atoms):
             return el
         el = re.sub(r"stroke:#[0-9A-Fa-f]{6}", f"stroke:{STUB_COLOUR}", el)
         el = re.sub(r"fill:#[0-9A-Fa-f]{6}", f"fill:{STUB_COLOUR}", el)
+        el = re.sub(r"fill='#[0-9A-Fa-f]{6}'", f"fill='{STUB_COLOUR}'", el)  # atom-label glyphs use the attribute
         return el
 
     svg = re.sub(r"<(path|text|ellipse|polygon)\b[^>]*>", lambda m: recolour(m.group(0)), svg)
