@@ -2,7 +2,10 @@
   import { reportUrl, fileRel, structureUrl } from "../lib/config.js";
   import { api, hasVoted, upvote, downloadUrl } from "../lib/api.svelte.js";
 
-  let { item, onreport } = $props();
+  let { item, onreport, eager = false } = $props();
+  // Drawings are scaled up 1.9x from RDKit's size (bond length); the box caps them.
+  const drawW = $derived(item.structureSize ? Math.round(item.structureSize[0] * 1.9) : undefined);
+  const drawH = $derived(item.structureSize ? Math.round(item.structureSize[1] * 1.9) : undefined);
 
   // Prefer a tab with a finished run.
   let tab = $state(Math.max(0, item.variants.findIndex((v) => v.status !== "pending")));
@@ -31,8 +34,8 @@
 
   <a class="structure" href={`#/ncaa/${encodeURIComponent(item.id)}`} aria-label={`Details for ${item.id}`}>
     {#if item.structure}
-      <img src={structureUrl(item.id)} alt={`Structure of ${item.name || item.id}`} loading="lazy"
-        onload={(e) => (e.currentTarget.style.width = `${e.currentTarget.naturalWidth * 1.9}px`)} />
+      <img src={structureUrl(item.id)} alt={`Structure of ${item.name || item.id}`} width={drawW} height={drawH}
+        loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : "auto"} decoding="async" />
     {:else}
       <span class="nostruct">No drawing yet</span>
     {/if}
@@ -44,7 +47,8 @@
     {#each item.keywords.slice(0, 2) as k}<span class="chip green">{k}</span>{/each}
     {#each item.groups.slice(0, 3) as g}<span class="chip">{g}</span>{/each}
     {#if item.groups.length > 3}<span class="chip muted">+{item.groups.length - 3}</span>{/if}
-    {#if item.buy.length}<span class="chip buy" title={item.buy.join(", ")}>Purchasable</span>{/if}
+    {#if item.buyCid}<a class="chip buy" href={`https://pubchem.ncbi.nlm.nih.gov/compound/${item.buyCid}#section=Chemical-Vendors`} target="_blank" rel="noopener"
+      title={`${item.buy.join(", ")}: vendor list with links to each product (PubChem)`}>Purchasable ↗</a>{/if}
   </div>
 
   <div class="tabs" role="tablist" aria-label="Parameter sets">
@@ -91,10 +95,11 @@
   .code { font-size: 1.6em; color: var(--green); text-decoration: none; font-weight: bold; letter-spacing: 0.05em; }
   h2 { font-size: 0.95em; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; }
   .structure { background: #fff; border-radius: 6px; height: 210px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .structure img { max-width: 100%; max-height: 100%; object-fit: contain; padding: 0.4rem; }
+  .structure img { max-width: 100%; max-height: 100%; height: auto; object-fit: contain; padding: 0.4rem; box-sizing: border-box; }
   .nostruct { color: #777; }
   .meta { min-height: 1.6em; }
-  .chip.buy { border-color: #6cf; color: #6cf; }
+  .chip.buy { border-color: #6cf; color: #6cf; text-decoration: none; }
+  .chip.buy:hover { background: #6cf; color: #000; }
   .tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 2px solid var(--green); }
   .tabs button { border: none; border-radius: 4px 4px 0 0; background: #1d1d1d; color: #ccc; padding: 0.3em 0.8em; font-size: 0.88em; }
   .tabs button.active { background: var(--green); color: #000; }

@@ -26,8 +26,10 @@ from rdkit.Chem.Draw import rdMolDraw2D
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ccd  # noqa: E402
+from optimise_svg import optimise, verify  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+RAW_DIR = ROOT / "build_data" / "structures_raw"  # RDKit originals, before optimise_svg
 CACHE = ROOT / "build_data" / "cache"
 STUB_COLOUR = "#b0b0b0"
 rdDepictor.SetPreferCoordGen(True)
@@ -240,6 +242,7 @@ def main():
     meta = ROOT / "build_data" / "metadata.json"
     bb = {r["id"]: {n for v in r["variants"] for n in v["backboneAtoms"]} for r in json.loads(meta.read_text())} \
         if meta.exists() else {}
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
     review, fallback = [], []
     for code in codes:
         try:
@@ -247,7 +250,13 @@ def main():
         except Exception as e:  # noqa: BLE001
             svg, why = None, f"exception: {e}"
         if svg:
-            (a.out / f"{code}.svg").write_text(svg)
+            # the site gets a smaller copy; verify() checks it draws exactly the same paths
+            (RAW_DIR / f"{code}.svg").write_text(svg)
+            small = optimise(svg)
+            problem = verify(svg, small)
+            if problem:
+                raise RuntimeError(f"{code}: optimised SVG differs ({problem})")
+            (a.out / f"{code}.svg").write_text(small)
             if why != "CCD":
                 fallback.append(code)
         else:

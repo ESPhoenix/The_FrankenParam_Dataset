@@ -1,0 +1,10 @@
+# Cloudflare Pages: by default static files are served with max-age=0 and revalidated on every view.
+# Patterns are kept disjoint because Cloudflare joins the headers of every rule a path matches.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/data/structures/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/data/details/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/data/index.json
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400

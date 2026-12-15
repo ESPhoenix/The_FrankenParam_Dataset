@@ -65,8 +65,8 @@
         </div>
       {/if}
       <div class="grid">
-        {#each visible as item (item.id)}
-          <Card {item} onreport={(variant) => (reporting = { item, variant })} />
+        {#each visible as item, i (item.id)}
+          <Card {item} eager={i < 6} onreport={(variant) => (reporting = { item, variant })} />
         {/each}
       </div>
       {#if shown < results.length}

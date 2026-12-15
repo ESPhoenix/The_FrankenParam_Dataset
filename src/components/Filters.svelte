@@ -13,8 +13,8 @@
   const massB = $derived(bounds((i) => i.mass, (x, f) => f(x / 10) * 10));
   function setRange(key, b, which, value) {
     const r = [...(filters[key] ?? b)];
-    r[which] = Number(value);
-    if (r[0] > r[1]) r[which === 0 ? 1 : 0] = r[which];
+    // a handle stops at the other one instead of pushing it
+    r[which] = which === 0 ? Math.min(Number(value), r[1]) : Math.max(Number(value), r[0]);
     filters[key] = r[0] === b[0] && r[1] === b[1] ? null : r;
   }
 
@@ -66,11 +66,15 @@
 
 {#snippet range(key, b, unit)}
   {@const r = filters[key] ?? b}
+  {@const pct = (v) => (b[1] > b[0] ? ((v - b[0]) / (b[1] - b[0])) * 100 : 0)}
   <div class="range-label">{r[0]} – {r[1]}{unit}</div>
-  <label class="sr-only" for={`${key}-min`}>Minimum</label>
-  <input id={`${key}-min`} type="range" min={b[0]} max={b[1]} value={r[0]} oninput={(e) => setRange(key, b, 0, e.currentTarget.value)} />
-  <label class="sr-only" for={`${key}-max`}>Maximum</label>
-  <input id={`${key}-max`} type="range" min={b[0]} max={b[1]} value={r[1]} oninput={(e) => setRange(key, b, 1, e.currentTarget.value)} />
+  <div class="dual" style={`--lo:${pct(r[0])}%; --hi:${pct(r[1])}%`}>
+    <div class="track"></div>
+    <input type="range" aria-label="Minimum" min={b[0]} max={b[1]} value={r[0]}
+      class:front={r[0] === r[1] && r[0] > (b[0] + b[1]) / 2} oninput={(e) => { setRange(key, b, 0, e.currentTarget.value); e.currentTarget.value = (filters[key] ?? b)[0]; }} />
+    <input type="range" aria-label="Maximum" min={b[0]} max={b[1]} value={r[1]}
+      oninput={(e) => { setRange(key, b, 1, e.currentTarget.value); e.currentTarget.value = (filters[key] ?? b)[1]; }} />
+  </div>
 {/snippet}
 
 {#snippet pills(key, entries, label)}
@@ -162,7 +166,21 @@
   li label { display: flex; gap: 0.4em; align-items: baseline; padding: 0.1em 0; cursor: pointer; }
   .n { color: var(--muted); margin-left: auto; font-size: 0.9em; }
   input[type="checkbox"] { accent-color: var(--green); }
-  input[type="range"] { width: 100%; accent-color: var(--green); display: block; }
+  /* one track, two handles: two range inputs stacked, only their thumbs take the pointer */
+  .dual { position: relative; height: 1.6rem; }
+  .dual .track { position: absolute; left: 0; right: 0; top: 50%; height: 4px; transform: translateY(-50%); border-radius: 2px;
+    background: linear-gradient(to right, var(--line) var(--lo), var(--green) var(--lo), var(--green) var(--hi), var(--line) var(--hi)); }
+  .dual input[type="range"] { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none;
+    -webkit-appearance: none; appearance: none; }
+  .dual input.front { z-index: 2; }
+  .dual input[type="range"]::-webkit-slider-runnable-track { background: none; height: 1.6rem; }
+  .dual input[type="range"]::-moz-range-track { background: none; }
+  .dual input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; cursor: pointer;
+    width: 16px; height: 16px; margin-top: calc(0.8rem - 8px); border-radius: 50%; background: var(--green); border: 2px solid var(--bg, #111); }
+  .dual input[type="range"]::-moz-range-thumb { pointer-events: auto; cursor: pointer; width: 12px; height: 12px;
+    border-radius: 50%; background: var(--green); border: 2px solid var(--bg, #111); }
+  .dual input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .dual input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--yellow); outline-offset: 2px; }
   .range-label { color: var(--green); font-size: 0.9em; }
   .pills { display: flex; flex-wrap: wrap; gap: 0.3rem; }
   .pill { padding: 0.15em 0.6em; border-color: #555; color: #ddd; }

@@ -11,6 +11,7 @@ Report/parameter URLs are relative to the data host (R2), configured in the fron
 Usage: python scripts/build_site_index.py --collected ~/FrankenParam_web
 """
 import argparse
+import re
 import json
 from pathlib import Path
 
@@ -39,6 +40,19 @@ def skeleton_for(m, backbones):
     if s:
         return s
     return ccd_alpha(m.get("ccdType")) or "Other / unspecified"
+
+
+def buy_cid(pc):
+    """CID whose PubChem vendor list (each entry links to the vendor's product page) for the free amino acid,
+    else for its Fmoc, else its Boc building block; None if no vendor sells any of them."""
+    pc = pc or {}
+    if pc.get("nVendors") and pc.get("cid"):
+        return pc["cid"]
+    for g in ("Fmoc", "Boc"):
+        p = (pc.get("protected") or {}).get(g) or {}
+        if p.get("nVendors") and p.get("cid"):
+            return p["cid"]
+    return None
 
 
 def main():
@@ -99,7 +113,13 @@ def main():
                 "zip": f"{run['path']}/{code}_FrankenParams.zip" if run else None,
                 "residueName": run.get("residueName") if run else None,
             })
-        has_svg = (PUBLIC / "structures" / f"{code}.svg").exists()
+        svg_file = PUBLIC / "structures" / f"{code}.svg"
+        has_svg = svg_file.exists()
+        # drawing size, so cards can reserve the space before the image arrives
+        size = None
+        if has_svg:
+            wh = re.search(r"width='([\d.]+)px' height='([\d.]+)px'", svg_file.read_text()[:400])
+            size = [round(float(wh.group(1))), round(float(wh.group(2)))] if wh else None
         index.append({
             "id": code,
             "name": m["name"],
@@ -123,10 +143,12 @@ def main():
             "buy": sorted(([ "Free amino acid"] if (m["pubchem"] or {}).get("nVendors") else [])
                           + [f"{g}-protected" for g, v in ((m["pubchem"] or {}).get("protected") or {}).items()
                              if v.get("nVendors")]),
+            "buyCid": buy_cid(m["pubchem"]),
             "pka": bool(m["pkaMeasured"]),
             "pkaPred": predicted_pka(code) is not None,
             "synthesis": bool((m["pubchem"] or {}).get("synthesis")),
             "structure": has_svg,
+            "structureSize": size,
             "variants": variants,
         })
         detail = {k: m[k] for k in ("id", "name", "nameSource", "ccdName", "synonyms", "formula", "formulaWeight",
