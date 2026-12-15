@@ -45,7 +45,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--collected", type=Path, required=True, help="output folder of collect.py")
     ap.add_argument("--metadata", type=Path, default=ROOT / "build_data" / "metadata.json")
+    ap.add_argument("--qupkake", type=Path, default=ROOT / "build_data" / "qupkake_pka" / "pka",
+                    help="per-ligand JSON from scripts/qupkake/predict_pka.py")
     a = ap.parse_args()
+
+    def predicted_pka(code):
+        """QupKake site pKa values (ML predictions on the CCD form); None if not run or no values."""
+        f = a.qupkake / f"{code}.json"
+        if not f.exists():
+            return None
+        r = json.loads(f.read_text())
+        sites = [s for s in r.get("sites", []) if s.get("pka") is not None]
+        if r.get("status") != "ok" or not sites:
+            return None
+        return sorted(sites, key=lambda s: s["pka"])
 
     meta = json.loads(a.metadata.read_text())
     runs = {}
@@ -111,6 +124,7 @@ def main():
                           + [f"{g}-protected" for g, v in ((m["pubchem"] or {}).get("protected") or {}).items()
                              if v.get("nVendors")]),
             "pka": bool(m["pkaMeasured"]),
+            "pkaPred": predicted_pka(code) is not None,
             "synthesis": bool((m["pubchem"] or {}).get("synthesis")),
             "structure": has_svg,
             "variants": variants,
@@ -122,6 +136,7 @@ def main():
                                     "aaRS", "publications", "nPapers", "photophysics", "photophysicsCandidate",
                                     "sources", "ccdValid", "stereoVerified", "skeleton", "skeletonSource",
                                     "canonical", "elements", "keywords", "pubchem", "pkaMeasured")}
+        detail["pkaPredicted"] = predicted_pka(code)
         # Run statistics go in the detail file so the page never has to fetch from the data bucket.
         RUN_KEYS = ("chargeProtocol", "multiplicity", "nAtoms", "nConformers", "nRotatableBonds",
                     "nTorsionsFitted", "nTorsionsConverged", "wallHours", "forceField")

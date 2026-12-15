@@ -28,14 +28,14 @@
   const elements = $derived(facet(items, (i) => i.elements));
   const parents = $derived(facet(items, (i) => (i.parent.length ? i.parent : ["none"])));
   const buys = $derived(facet(items, (i) => i.buy));
-  const datas = $derived(facet(items, (i) => ["pka", "synthesis"].filter((k) => i[k])));
+  const datas = $derived(facet(items, (i) => ["pka", "pkaPred", "synthesis"].filter((k) => i[k])));
   const photos = $derived(facet(items, (i) => (i.photo === "none" ? [] : [i.photo])));
   const backbones = $derived(facet(items, (i) => [...new Set(i.variants.map((v) => v.backbone))]));
 
   const LABEL = {
     backbone: { alpha_amino_acids: "α-amino acid run", non_alpha_amino_acids: "non-α run" },
     photo: { data: "Measured absorption data", candidate: "Possible chromophore" },
-    data: { pka: "Measured pKa (IUPAC)", synthesis: "Synthesis references (PubChem)" },
+    data: { pka: "Measured pKa (IUPAC)", pkaPred: "Predicted pKa (QupKake)", synthesis: "Synthesis references (PubChem)" },
     parent: { none: "No parent residue" },
     buy: { "Free amino acid": "Free amino acid sold", "Fmoc-protected": "Fmoc-Nα building block sold", "Boc-protected": "Boc-Nα building block sold" },
   };

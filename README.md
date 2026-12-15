@@ -27,7 +27,10 @@ $PY scripts/harvest.py --all --codes-from ~/FrankenParam_web/index.json
 # 3. names, purposes, origin, publications, functional groups, skeleton, keywords -> build_data/metadata.json
 $PY scripts/build_metadata.py --all --codes-from ~/FrankenParam_web/index.json
 # 3b. PubChem (CAS, vendors, Fmoc/Boc building blocks, synthesis refs; exact InChIKey match), then rerun step 3
-$PY scripts/harvest_pubchem.py --jobs 8
+$PY scripts/harvest_pubchem.py --jobs 2
+# 3c. QupKake predicted pKa per site (needs the qupkake env and the source_sdf/ of the original
+#     protonate_pdbs.py run, to check each molecule is the one that was protonated) -> build_data/qupkake_pka/
+~/.conda-envs/qupkake/bin/python scripts/qupkake/predict_pka.py --cif-dir build_data/cache/ccd --source-sdf build_data/03_protonated_pdbs_qupkake/source_sdf --out build_data/qupkake_pka --workers 30
 # 4. structure drawings -> public/data/structures/ (+ build_data/draw_review.tsv)
 $PY scripts/draw_structures.py
 # 5. the files the site loads -> public/data/

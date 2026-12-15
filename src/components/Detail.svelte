@@ -162,6 +162,22 @@
         </table>
       {/if}
 
+      {#if d.pkaPredicted?.length}
+        <h2>Predicted pKa</h2>
+        <p class="muted small">Machine-learning predictions from <a href="https://doi.org/10.1021/acs.jctc.4c00328" target="_blank" rel="noopener">QupKake</a>
+          (GFN2-xTB features, implicit water) on the Chemical Component Dictionary form of {d.id}, one value per predicted site.
+          For a basic site the value is the pKa of its protonated form. Not measured: treat as an estimate.
+          "Used" marks the sites that set the protonation state parameterised here.</p>
+        <table class="pka">
+          <thead><tr><th>Atom</th><th>Site</th><th>pKa</th><th>Used</th></tr></thead>
+          <tbody>
+            {#each d.pkaPredicted as s}
+              <tr><td>{s.atom} <span class="muted">({s.element})</span></td><td>{s.type}</td><td>{s.pka.toFixed(1)}</td><td>{s.usedForProtonation ? "yes" : ""}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      {/if}
+
       {#if d.pubchem?.synthesis?.length}
         <h2>Synthesis</h2>
         <ul class="small">{#each d.pubchem.synthesis as s}<li>{s}</li>{/each}</ul>

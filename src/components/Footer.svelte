@@ -11,7 +11,9 @@
       citation counts from <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>;
       CAS numbers, vendors and building blocks from <a href="https://pubchem.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">PubChem</a>;
       measured pKa from the <a href="https://doi.org/10.5281/zenodo.7236452" target="_blank" rel="noopener">IUPAC Digitized pKa Dataset</a>
-      (reproduced by permission of IUPAC, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>).
+      (reproduced by permission of IUPAC, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>);
+      predicted pKa from <a href="https://github.com/Shualdon/QupKake" target="_blank" rel="noopener">QupKake</a>
+      (Abarbanel &amp; Hutchison, <a href="https://doi.org/10.1021/acs.jctc.4c00328" target="_blank" rel="noopener">J. Chem. Theory Comput. 2024, 20, 6946</a>).
       Structure drawings made with RDKit from CCD atom and bond tables.
     </p>
   </div>

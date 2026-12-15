@@ -15,7 +15,7 @@ export const EMPTY = {
   parent: [], // ANY of these CCD parent residues ("none" = no parent)
   keywords: [], // ANY of these
   buy: [], // ANY of these availability options
-  data: [], // has ALL of: "pka", "synthesis"
+  data: [], // has ALL of: "pka", "pkaPred", "synthesis"
   noCanonical: false, // hide the 20 canonical amino acids
   complete: false, // at least one complete parameter set
   pending: false, // include ncAAs with no finished run yet
