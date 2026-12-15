@@ -11,6 +11,32 @@
   };
   const atomB = $derived(bounds((i) => i.heavyAtoms, (x, f) => f(x)));
   const massB = $derived(bounds((i) => i.mass, (x, f) => f(x / 10) * 10));
+  // slider scales: positions on the input <-> filter values
+  const p3 = (x) => Number(x.toPrecision(3));
+  const LINEAR = (b) => ({ min: b[0], max: b[1], pos: (v) => v, val: (p) => Number(p), fmt: String });
+  function logScale(b, n = 1000) {
+    const l0 = Math.log(b[0]), l1 = Math.log(b[1]);
+    return { min: 0, max: n, pos: (v) => Math.round((n * (Math.log(v) - l0)) / (l1 - l0)),
+      val: (p) => p3(Math.exp(l0 + ((l1 - l0) * p) / n)), fmt: (v) => (v < 1 ? v.toFixed(3) : v.toFixed(1)) };
+  }
+
+  // fit scores: log scale (most sets are near 0.1, a few are far worse); bounds from every parameter set
+  const fitValues = $derived(items.flatMap((i) => i.variants.map((v) => v.fit)).filter((x) => x != null && x > 0));
+  const fitB = $derived(fitValues.length
+    ? [p3(10 ** (Math.floor(Math.log10(Math.min(...fitValues)) * 10) / 10)), p3(10 ** (Math.ceil(Math.log10(Math.max(...fitValues)) * 10) / 10))]
+    : null);
+  const fitScale = $derived(fitB ? logScale(fitB) : null);
+  // drFrankenstein's grading: good < tol <= fair < 2 tol <= poor (one tolerance across the data, else no bands)
+  const fitTol = $derived.by(() => {
+    const t = new Set(items.flatMap((i) => i.variants.map((v) => v.fitTol)).filter((x) => x != null));
+    return t.size === 1 ? [...t][0] : null;
+  });
+  const fitBands = $derived.by(() => {
+    if (!fitScale || fitTol == null) return null;
+    const at = (v) => `${Math.min(100, Math.max(0, (fitScale.pos(v) / fitScale.max) * 100))}%`;
+    return `linear-gradient(to right, var(--fit-good) ${at(fitTol)}, var(--fit-fair) ${at(fitTol)}, var(--fit-fair) ${at(2 * fitTol)}, var(--fit-poor) ${at(2 * fitTol)})`;
+  });
+
   function setRange(key, b, which, value) {
     const r = [...(filters[key] ?? b)];
     // a handle stops at the other one instead of pushing it
@@ -64,16 +90,18 @@
   </ul>
 {/snippet}
 
-{#snippet range(key, b, unit)}
+{#snippet range(key, b, unit, sc = LINEAR(b), bands = null)}
   {@const r = filters[key] ?? b}
-  {@const pct = (v) => (b[1] > b[0] ? ((v - b[0]) / (b[1] - b[0])) * 100 : 0)}
-  <div class="range-label">{r[0]} – {r[1]}{unit}</div>
+  {@const pct = (v) => (sc.max > sc.min ? ((sc.pos(v) - sc.min) / (sc.max - sc.min)) * 100 : 0)}
+  <div class="range-label">{sc.fmt(r[0])} – {sc.fmt(r[1])}{unit}</div>
   <div class="dual" style={`--lo:${pct(r[0])}%; --hi:${pct(r[1])}%`}>
     <div class="track"></div>
-    <input type="range" aria-label="Minimum" min={b[0]} max={b[1]} value={r[0]}
-      class:front={r[0] === r[1] && r[0] > (b[0] + b[1]) / 2} oninput={(e) => { setRange(key, b, 0, e.currentTarget.value); e.currentTarget.value = (filters[key] ?? b)[0]; }} />
-    <input type="range" aria-label="Maximum" min={b[0]} max={b[1]} value={r[1]}
-      oninput={(e) => { setRange(key, b, 1, e.currentTarget.value); e.currentTarget.value = (filters[key] ?? b)[1]; }} />
+    {#if bands}<div class="bands" style={`background:${bands}`}></div>{/if}
+    <input type="range" aria-label="Minimum" min={sc.min} max={sc.max} value={sc.pos(r[0])}
+      class:front={r[0] === r[1] && pct(r[0]) > 50}
+      oninput={(e) => { setRange(key, b, 0, sc.val(e.currentTarget.value)); e.currentTarget.value = sc.pos((filters[key] ?? b)[0]); }} />
+    <input type="range" aria-label="Maximum" min={sc.min} max={sc.max} value={sc.pos(r[1])}
+      oninput={(e) => { setRange(key, b, 1, sc.val(e.currentTarget.value)); e.currentTarget.value = sc.pos((filters[key] ?? b)[1]); }} />
   </div>
 {/snippet}
 
@@ -97,6 +125,14 @@
 
   <fieldset><legend><h3>Size <span class="muted">(heavy atoms)</span></h3></legend>{@render range("atoms", atomB, "")}</fieldset>
   <fieldset><legend><h3>Mass <span class="muted">(g/mol, CCD)</span></h3></legend>{@render range("mass", massB, "")}</fieldset>
+  {#if fitB}
+    <fieldset>
+      <legend><h3>Fit score <span class="muted">(lower is better)</span></h3></legend>
+      {@render range("fit", fitB, "", fitScale, fitBands)}
+      <p class="muted small fit-help">Mean of each fitted torsion's final torsion and total scores; ncAAs with any parameter set in range.
+        {#if fitTol != null}<span class="g">good &lt; {fitTol}</span> · <span class="f">fair &lt; {2 * fitTol}</span> · <span class="p">poor</span>, as in the drFrankenstein report.{/if}</p>
+    </fieldset>
+  {/if}
 
   <fieldset><legend><h3>Charge</h3></legend>{@render pills("charges", charges, fmtCharge)}</fieldset>
 
@@ -173,6 +209,9 @@
   .dual input[type="range"] { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none;
     -webkit-appearance: none; appearance: none; }
   .dual input.front { z-index: 2; }
+  .dual .bands { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px; opacity: 0.9; }
+  .fit-help { margin: 0.3rem 0 0; }
+  .fit-help .g { color: var(--fit-good-text); } .fit-help .f { color: var(--fit-fair); } .fit-help .p { color: var(--fit-poor-text); }
   .dual input[type="range"]::-webkit-slider-runnable-track { background: none; height: 1.6rem; }
   .dual input[type="range"]::-moz-range-track { background: none; }
   .dual input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; cursor: pointer;

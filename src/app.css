@@ -1,5 +1,9 @@
 :root {
   --green: #00ff00;
+  /* fit-score grades: drFrankenstein report colours (Reporting_Monster._score_border_color),
+     with lighter text variants for reading on the dark background */
+  --fit-good: #2e7d32; --fit-fair: #f57c00; --fit-poor: #c62828;
+  --fit-good-text: #66bb6a; --fit-poor-text: #ef5350;
   --yellow: #ffd700;
   --text: #f0f0f0;
   --muted: #9a9a9a;

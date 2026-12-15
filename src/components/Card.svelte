@@ -62,6 +62,15 @@
     {#if v.status === "pending"}
       <p class="muted status">Parameterisation for this charge state hasn't finished yet.</p>
     {:else}
+      <p class="fit">
+        {#if v.fit != null}
+          <span class={`score ${v.fitGrade}`}
+            title={`Mean of each fitted torsion's final torsion and total scores (lower is better). drFrankenstein grading: good < ${v.fitTol} ≤ fair < ${2 * v.fitTol} ≤ poor.`}>
+            Fit {v.fit.toFixed(3)} · {v.fitGrade}</span>
+        {:else}
+          <span class="muted small">No torsions fitted</span>
+        {/if}
+      </p>
       {#if v.status === "incomplete"}
         <p class="warn status">Run finished without {v.missing.map((m) => m.toUpperCase()).join(" + ")}; see the report.</p>
       {/if}
@@ -89,6 +98,11 @@
 </article>
 
 <style>
+  .fit { margin: 0; }
+  .score { display: inline-block; padding: 0.15em 0.6em; border-radius: 4px; font-size: 0.9em; font-weight: bold; }
+  .score.good { background: var(--fit-good); color: #fff; }
+  .score.fair { background: var(--fit-fair); color: #000; }
+  .score.poor { background: var(--fit-poor); color: #fff; }
   .card { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; border: 1px solid #222; }
   .card:hover { border-color: #3a5a3a; }
   header { display: flex; flex-direction: column; min-height: 3.4em; }

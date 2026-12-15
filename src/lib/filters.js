@@ -11,6 +11,7 @@ export const EMPTY = {
   backbone: [], // any variant with ANY of these backbones
   skeleton: [], // ANY of these
   mass: null, // [min, max] g/mol
+  fit: null, // [min, max] average torsion-fit score of ANY parameter set
   elements: [], // contains ALL of these (beyond C, H, N, O)
   parent: [], // ANY of these CCD parent residues ("none" = no parent)
   keywords: [], // ANY of these
@@ -24,7 +25,7 @@ export const EMPTY = {
 
 const LISTS = ["groups", "charges", "purpose", "origin", "photo", "backbone", "skeleton", "elements", "parent",
   "keywords", "buy", "data"];
-const RANGES = ["atoms", "mass"];
+const RANGES = ["atoms", "mass", "fit"];
 
 export function fromQuery(query) {
   const p = new URLSearchParams(query);
@@ -69,6 +70,7 @@ export function matches(it, f) {
   if (f.photo.length && !f.photo.includes(it.photo)) return false;
   if (f.backbone.length && !it.variants.some((v) => f.backbone.includes(v.backbone))) return false;
   if (f.complete && !it.variants.some((v) => v.status === "complete")) return false;
+  if (f.fit && !it.variants.some((v) => v.fit != null && v.fit >= f.fit[0] && v.fit <= f.fit[1])) return false;
   if (f.mass && (it.mass == null || it.mass < f.mass[0] || it.mass > f.mass[1])) return false;
   if (f.skeleton.length && !f.skeleton.includes(it.skeleton)) return false;
   if (f.elements.length && !f.elements.every((e) => it.elements.includes(e))) return false;
@@ -89,8 +91,12 @@ export const SORTS = {
   atomsDesc: "Most atoms",
   massAsc: "Lightest",
   massDesc: "Heaviest",
+  fitAsc: "Best fit",
   structures: "Most PDB structures",
 };
+
+// lowest (best) fit score over an ncAA's parameter sets; unscored last
+export const bestFit = (it) => Math.min(...it.variants.map((v) => v.fit ?? 1e9));
 
 export function sortItems(items, sort, scores) {
   const s = [...items];
@@ -101,6 +107,7 @@ export function sortItems(items, sort, scores) {
     atomsDesc: (a, b) => (b.heavyAtoms ?? -1) - (a.heavyAtoms ?? -1),
     massAsc: (a, b) => (a.mass ?? 1e9) - (b.mass ?? 1e9),
     massDesc: (a, b) => (b.mass ?? -1) - (a.mass ?? -1),
+    fitAsc: (a, b) => bestFit(a) - bestFit(b),
     structures: (a, b) => (b.nStructures ?? 0) - (a.nStructures ?? 0),
     relevance: scores ? (a, b) => (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0) : (a, b) => a.id.localeCompare(b.id),
   };

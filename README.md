@@ -34,6 +34,8 @@ $PY scripts/harvest_pubchem.py --jobs 2
 # 4. structure drawings -> public/data/structures/ (shrunk by optimise_svg.py and checked to draw the same
 #    paths; RDKit originals in build_data/structures_raw/) + build_data/draw_review.tsv
 $PY scripts/draw_structures.py
+# 4b. average torsion-fit score per parameter set, read from each report -> build_data/fit_scores.json
+$PY scripts/fit_scores.py --collected ~/FrankenParam_web
 # 5. the files the site loads -> public/data/
 $PY scripts/build_site_index.py --collected ~/FrankenParam_web
 # 6. reports and parameter files -> R2

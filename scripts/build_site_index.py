@@ -42,6 +42,12 @@ def skeleton_for(m, backbones):
     return ccd_alpha(m.get("ccdType")) or "Other / unspecified"
 
 
+def fit_fields(f):
+    if not f or f.get("status") != "ok":
+        return {"fit": None, "fitGrade": None, "fitTol": None}
+    return {"fit": f["score"], "fitGrade": f["grade"], "fitTol": f["tol"]}
+
+
 def buy_cid(pc):
     """CID whose PubChem vendor list (each entry links to the vendor's product page) for the free amino acid,
     else for its Fmoc, else its Boc building block; None if no vendor sells any of them."""
@@ -61,7 +67,10 @@ def main():
     ap.add_argument("--metadata", type=Path, default=ROOT / "build_data" / "metadata.json")
     ap.add_argument("--qupkake", type=Path, default=ROOT / "build_data" / "qupkake_pka" / "pka",
                     help="per-ligand JSON from scripts/qupkake/predict_pka.py")
+    ap.add_argument("--fit-scores", type=Path, default=ROOT / "build_data" / "fit_scores.json",
+                    help="from scripts/fit_scores.py")
     a = ap.parse_args()
+    fits = json.loads(a.fit_scores.read_text()) if a.fit_scores.exists() else {}
 
     def predicted_pka(code):
         """QupKake site pKa values (ML predictions on the CCD form); None if not run or no values."""
@@ -112,6 +121,9 @@ def main():
                 "files": [f["name"] for f in run["files"]] if run else [],
                 "zip": f"{run['path']}/{code}_FrankenParams.zip" if run else None,
                 "residueName": run.get("residueName") if run else None,
+                # mean of the torsions' (final torsion score + final total score) / 2, graded like the
+                # report: good < tol <= fair < 2 tol <= poor; None = no run, or no torsions were fitted
+                **fit_fields(fits.get(run["path"]) if run else None),
             })
         svg_file = PUBLIC / "structures" / f"{code}.svg"
         has_svg = svg_file.exists()
@@ -166,7 +178,9 @@ def main():
         detail["variants"] = [
             {**v, "run": ({k: by_path[v["path"]].get(k) for k in RUN_KEYS}
                           | {"fileBytes": {f["name"]: f["bytes"] for f in by_path[v["path"]]["files"]}})
-             if v["path"] in by_path else None}
+             if v["path"] in by_path else None,
+             "fitDetail": ({k: fits[v["path"]].get(k) for k in ("nTorsions", "nGood", "nFair", "nPoor")}
+                           if v["path"] in fits and fits[v["path"]]["status"] == "ok" else None)}
             for v in variants
         ]
         (PUBLIC / "details" / f"{code}.json").write_text(json.dumps(detail, ensure_ascii=False))

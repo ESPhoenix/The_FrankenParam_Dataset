@@ -86,6 +86,13 @@
                   <dt>Atoms</dt><dd>{m.nAtoms}</dd>
                   <dt>Conformers</dt><dd>{m.nConformers}</dd>
                   <dt>Torsions fitted</dt><dd>{m.nTorsionsFitted}{#if m.nTorsionsConverged != null}{" "}({m.nTorsionsConverged} converged){/if}</dd>
+                  {#if v.fit != null}
+                    <dt>Fit score</dt>
+                    <dd><span class={`score ${v.fitGrade}`}>{v.fit.toFixed(3)} · {v.fitGrade}</span>
+                      {#if v.fitDetail}<br /><span class="muted">torsions: <span class="g">{v.fitDetail.nGood} good</span>,
+                        <span class="f">{v.fitDetail.nFair} fair</span>, <span class="p">{v.fitDetail.nPoor} poor</span>
+                        (tol {v.fitTol})</span>{/if}</dd>
+                  {/if}
                   {#if m.wallHours}<dt>Run time</dt><dd>{m.wallHours} h</dd>{/if}
                   {#if v.residueName && v.residueName !== d.id}<dt>Residue name</dt><dd>{v.residueName}</dd>{/if}
                 </dl>
@@ -251,6 +258,11 @@
   .kw { list-style: none; padding: 0; }
   .kw li { margin-bottom: 0.3em; }
   .vendors { columns: 2; font-size: 0.88em; padding-left: 1.1em; margin: 0.4em 0; }
+  .score { display: inline-block; padding: 0.05em 0.5em; border-radius: 4px; font-weight: bold; }
+  .score.good { background: var(--fit-good); color: #fff; }
+  .score.fair { background: var(--fit-fair); color: #000; }
+  .score.poor { background: var(--fit-poor); color: #fff; }
+  .g { color: var(--fit-good-text); } .f { color: var(--fit-fair); } .p { color: var(--fit-poor-text); }
   .pka { border-collapse: collapse; font-size: 0.9em; width: 100%; }
   .pka th, .pka td { border-bottom: 1px solid var(--line); padding: 0.3em 0.6em; text-align: left; vertical-align: top; }
   .pka th { color: var(--yellow); font-weight: normal; }
